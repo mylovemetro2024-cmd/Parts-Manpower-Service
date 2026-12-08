@@ -1,0 +1,183 @@
+﻿Region,Branch,Store No.,cc,Store Code,รหัสพนักงาน,รหัสพนักงานขาย,Name (TH),Name (EN),Position,Cost Center,E-MAIL,Ststus,Last Update,ผลตรวจรายชื่อ
+Central,Angthong,50,QC,AT,90660,507,เชษฐพล เดชกัลยา,CHETTPON DECHKANLAYA,PSSR,50QC,chettpon.dech@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Central,KM 20,20,QC,KM,81216,646,อัซวาน บาราเห็ง,AZWAN BARAHENG,PSSR,20QC,azwan.baea@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Central,KM 20,20,QC,KM,91639,110,สมบูรณ์ ตันติธรรมฐิติ,SOMBOON TANTITHAMTHITI,PSSR,20QC,somboon.tanti@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Central,KM 20,20,QC,KM,46292,404,โชคประพันธ์ แสวงดี,CHOKEPRAPHAN SAWANGDEE,BRANCH MANAGER ,20QC,chokepraphan.sav@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Central,KM 20,20,QC,KM,91854,372,อาชาไนย ชูชาย,ARCHANAI CHOOCHAY,PSS,20QC,archanai.choo@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Central,KM 20,20,QC,KM,91433,197,วนิดา ทองสว่าง,WANIDA THONGSAWANG,PSS,20QC,wanida.thon@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Central,KM 20,20,QC,KM,90973,203,ศิริกานต์ วันหนา,SIRIKAN WANNA,PSS,20QC,sirikan.wann@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Central,KM 20,20,QC,KM,90788,209,เนตรนภา จระกา,NETNAPA JORAKA,ISR,20QC,netnapa.jora@metrocat.com,Active,9/11/2026,ไม่พบในสองชีท
+Central,KM 20,20,QC,KM,91426,196,กิตติคม บุญโท,KITTIKOM BOONTO,REGION MANAGER (Parts) ,20QC,kittikom.boon@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Central,Rangsit,63,QC,RS,35949,554,อนันต์ ดิษขุนทด,ANAN DITKHUNTOD,BRANCH MANAGER ,63QC,anan.ditk@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Central,Rangsit,63,QC,RS,53181,527,พฤษ ยุพาพินทุ์,PRUT YUPHAPHIN,PSS,63QC,prut.yuph@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Central,Saraburi,30,QC,SB,42390,676,ธาตรี สุนทรถิรนาค,THATREE SOONTHONTHIRANAK,PSSR,30QC,thatree.soon@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Central,Saraburi,30,QC,SB,79434,618,สมชัย สุขในศิลป์,SOMCHAI SUKNAISIL,PSSR,30QC,somchai.sukn@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Central,Saraburi,30,QC,SB,72421,617,วีรศักดิ์ เป้าศรี,WEERASAK PAOSRI,PSSR,30QC,weerasak.paos@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Central,Saraburi,30,QC,SB,90697,308,วิพัชรา เห็นเจริญ,WIPHATCHARA HENCHAROEN,ISR,30QC,wiphatchara.henc@metrocat.com  ,Active,9/11/2026,ไม่พบในสองชีท
+Central,Saraburi,30,QC,SB,90714,309,กิตติชัย ศิวิลัย,KITTICHAI SIVILAI,ISR,30QC,kittichai.sivi@metrocat.com ,Active,9/11/2026,ไม่พบในสองชีท
+Central,Saraburi,30,QC,SB,91831,368,วีริษา ภูมิโคกรักษ์,WEERISA PHUMIKHOKKRAK,PSS,30QC,weerisa.phum@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Central,Saraburi,30,QC,SB,91334,304,ปรียาภรณ์ วงษ์ชุน,PREEYAPORN WONGCHUN,PSS,30QC,preeyaporn.wong@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Central,Yotse,32,QC,CP,91245,202,ชุติมา สววิบูลย์,CHUTIMA SAWAWIBOON,PSSR (รักษาการBM),32QC,chutima.sawa@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+East,Rayong,42,QC,RY,91355,421,สุนันทา ขันธพงษ์,SUNUNTHA KUNTAPONG,REGION MANAGER (Parts),42QC,sununtha.kunt@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+East,Chantaburi,38,QC,CT,91879,391,ฐิติศักดิ์ ชวโรจน์วรกุล,THITISAK CHAWAROTWORAKUN,BRANCH MANAGER ,38QC,thitisak.chaw@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+East,Chantaburi,38,QC,CT,91881,398,ชิดชนก วัชรกิตอนันต์,CHIDCHANOK WATCHARAKITANAN,PSS,38QC,chidchanok.watc@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+East,Chantaburi,38,QC,CT,91006,389,พิมพิศา ภัทรภรณ์ไพบูลย์,PIMPISA PATTARAPORNPIBOON,ISR,38QC,pimpisa.patt@metrocat.com,Active,9/11/2026,ไม่พบในสองชีท
+East,Chonburi,34,QC,CB,72017,207,พลอยนภัส ปุณณาภิรมย์,PLOYNAPAT PUNNAPHIROM,BRANCH MANAGER ,34QC,ploynapat.punn@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+East,Chonburi,34,QC,CB,90773,347,จิราภรณ์ จันทเสน,JIRAPORN JANTASEN,ABM,34QC,jiraporn.jant@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+East,Chonburi,34,QC,CB,89821,344,วันชัย ท่าพิมาย,WANCHAI TAPIMAI,PSS,34QC,wanchai.tapi@metrocat.com,Active,9/11/2026,ไม่พบในสองชีท
+East,Chonburi,34,QC,CB,90802,346,รัสรินทร์ อินทร์ศร,RASSARIN INSORN,ISR,34QC,rassarin.inso@metrocat.com,Active,9/11/2026,ไม่พบในสองชีท
+East,Kabinburi,49,QC,KR,91826,360,ณัฐธนุ เกตุมา,NUTTANU KETMA,BRANCH MANAGER ,49QC,nuttanu.ketm@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+East,Kabinburi,49,QC,KR,91383,489,สุภาพรรณ ดินขุนทด,SUPAPAN DINKHUNTHOD,PSS,49QC,supapan.dink@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+East,Kabinburi,49,QC,KR,85076,412,สุรพงษ์ คำลือ,SURAPONG KAMRUE,PSS,49QC,surapong.kamr@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+East,Rayong,42,QC,RY,90381,491,นคร โมฬี,NAKORN MOLEE,BRANCH MANAGER ,42QC,nakorn.mole@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+East,Rayong,42,QC,RY,91570,362,พงศธร นามสุโพธิ์,PONGSATHORN NAMSUPO,ABM,42QC,pongsathorn.nams@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+East,Rayong,42,QC,RY,87650,133,พรชัย จินตนาพรวงศ์,PORNCHAI JINTANAPORNWONG,PSS,42QC,pornchai.jint@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+East,Rayong,42,QC,RY,91381,459,สุภิลักษณ์ ม่านทอง,SUPILUX MANTONG,PSS,42QC,supilux.mant@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+HQ,BANGKOK METRO,10,FI,HQ,91338,198,นวพร งามขำ,NAVAPORN NGAMKHAM,Managed Account Government,02FI,,Active,9/11/2026,ไม่พบในสองชีท
+HQ,BANGKOK METRO,10,FI,HQ,90865,201,เวธน์ นนทจิต,WATE NONDHACHIT,Managed Account Manager (Parts),02FI,,Active,9/11/2026,ไม่พบในสองชีท
+HQ,BANGKOK METRO,02,PA,HQ,84871,300,สุริยะ อรรฆย์ฐากูร,SURIYA AKDHAKUL,General Manager (Parts Sales),02PA,,Active,9/11/2026,ไม่พบในสองชีท
+HQ,HQ-TM,10,FI,HQ,84806,612,นรากร ศรีทุมมา,NARAKON SRITOOMMA,Rebuild Sales  Advisor,02FI,narakon.srit@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+HQ,HQ-TM,10,FI,HQ,90710,340,ไพศาล อนุตรานุสรณ์,PHAISAN ANUTRANUSORN,Territory Manager (TM),02FI,phaisan.anut@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Lower NE,Nakhon Ratchasima,28,QC,NM,91627,690,นฤมล อุบลรัตน์,NARUMON UBOLRAT,PSSR,28QC,narumon.ubol@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Lower NE,Nakhon Ratchasima,28,QC,NM,36855,686,วรัณธรณ์ เพียสุพรรณ,VARUNTORN PHIASUPHAN,ABM,28QC,varuntron.pies@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Lower NE,Nakhon Ratchasima,28,QC,NM,91626,688,ชลณิชา มานะธุระ,CHONNICHA MANATURA,PSS,28QC,chonnicha.mana@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Lower NE,Nakhon Ratchasima,28,QC,NM,91686,691,ยุพิน เปล่งสันเทียะ,YUPIN PLANGSANTHIA,PSS,28QC,yupin.plan@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Lower NE,Nakhon Ratchasima,28,QC,NM,91638,290,ดวงเดือน ลอยจันทึก,DUANGDUAN LOYCHANTUCK,REGION MANAGER (Parts),28QC,duangduan.loyc@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Lower NE,Surin,61,QC,SU,91896,417,จิราพร บุญอ่ำ,JIRAPORN BOONAM,PSS,61QC,jiraporn.boon@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Lower NE,Ubon Ratchathani,37,QC,UB,91610,378,ประพันธ์ นุชนาด,PRAPHAN NUTCHANARD,BRANCH MANAGER ,37QC,praphan.nutc@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Lower NE,Ubon Ratchathani,37,QC,UB,91712,279,สุนิสา พลอยบุตร,SUNISA PLOIBUT,PSS,37QC,sunisa.ploi@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Lower NE,Ubon Ratchathani,37,QC,UB,73825,376,สันติศักดิ์ โสภา,SANTISAK SOPA,PSS,37QC,santisak.sopa@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+North,Chiang Mai,23,QC,CM,38364,441,ไฮซัว แซ่โหงว,HISOA SAENGOW,ABM,23QC,hisoa.saen@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+North,Chiang Mai,23,QC,CM,91354,235,อัศดาวุฒิ ฟองทา,ADSADAWUT FONGTHA,PSS,23QC,adsadawut.fong@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+North,Chiang Mai,23,QC,CM,76638,592,นพคุณ พิทักษ์คณิตกุล,NOPPAKUN PITAKKANITKUN,PSSR,23QC,noppakun.pita@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+North,Chiang rai,44,QC,CR,90712,442,กษิดิศ เตจ๊ะ,KASIDIS TEJA,BRANCH MANAGER ,44QC,kasidis.teja@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+North,Chiang rai,44,QC,CR,90461,447,ศุภวิชญ์ เป่าพิษ,SUPHAWIT PAOPIT,PSS,44QC,suphawit.paop@metrocat.com,Active,9/11/2026,ไม่พบในสองชีท
+North,Chiang rai,44,QC,CR,88492,444,สถาพร จันตาอินทร์,SATHAPORN CHANTAINN,PSSR,44QC,sathaporn.chan@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+North,Lampang,21,QC,LP,89334,213,กฤษณะ ระนาดเงิน,KIRSSANA RANADNGEN,PSSR,21QC,kirssana.rana@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+North,Lampang,21,QC,LP,89763,215,ปุญญพัฒน์ ทาเงิน,POONYAPHAT THANGOEN,PSSR,21QC,poonyaphat.than@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+North,Lampang,21,QC,LP,91641,219,ธนันทร อภัย,TANANTRON APAI,PSS,21QC,tanatron.apai@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+North,Lampang,21,QC,LP,79343,217,รุจน์  เรืองจิตต์  ,RUCH REANGJIT,PSS,21QC,ruch.rean@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+North,Nakhon Sawan,35,QC,NW,59485,510,ยรรยงค์ เสือนุ่ม,YUNYONG SUANUM,PSSR,35QC,yunyong.sean@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+North,Nakhon Sawan,35,QC,NW,91234,353,ณัฏฐิธัญว์ พชรวัธน์,NUTTHAN PHATCHARAWATH,PSSR,35QC,nutthan.phat@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+North,Nakhon Sawan,35,QC,NW,91037,285,ณัฐพล อังชุน,NUTTAPOL UNGCHUN,BRANCH MANAGER ,35QC,nuttapol.ungc@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+North,Nakhon Sawan,35,QC,NW,90581,357,ทิวา แซ่ตั้ง,TIVA SAETANG,ISR,35QC,tiva.saet@metrocat.com,Active,9/11/2026,ไม่พบในสองชีท
+North,Nakhon Sawan,35,QC,NW,91738,277,กฤษณา มั่นคง,KRITSANA MANKHONG,PSS,35QC,kritsana.mank@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+North,Nakhon Sawan,35,QC,NW,91263,359,สโรชา ศรีครุธงาม,SAROCHA SRIKHRUTNGAM,PSS,35QC,sarocha.srik@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+North,Phitsanulok,25,QC,PL,90737,255,พีรศักดิ์ จินดาวงษ์,PEERASAK JINDAWONG,PSSR,25QC,peerasak.jind@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+North,Phitsanulok,25,QC,PL,88070,259,อุเทน ดีเรือง,UTANE DEERUEANG,PSSR,25QC,utane.deer@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+North,Phitsanulok,25,QC,PL,91609,363,นิรุจน์ นุชพันธ์,NIRUT NUTPHAN,BRANCH MANAGER ,25QC,nirut.nutp@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+North,Phitsanulok,25,QC,PL,91700,120,ปณิตา ลิขิตบรรจงดี,PANITA LIKHITBANJONGDEE,PSS,25QC,panita.likh@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+North,Phitsanulok,25,QC,PL,32508,568,อำนาจ ทองดี,AMNAJ THONGDEE,PSS,25QC,amnaj.thon@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+North,Phitsanulok,25,QC,PL,90986,351,วิชา เอื้ออรุณ,WICHA OUEAROON,REGION MANAGER (Parts),25QC,wicha.ouea@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+North,Tak,39,QC,TK,68247,621,วสันต์ ใจวิสาร,WASAN CHAIWISAN,PSSR,39QC,wasan.chai@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+North,Tak,39,QC,TK,29025,620,นที สุวรรณวงศ์,NATHEE SUWANWONG,BRANCH MANAGER ,39QC,natee.suwa@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+North,Tak,39,QC,TK,79541,396,นพดล วงษ์เป็ง ,NOBPHADON WONGPENG,PSS,39QC,nobphadon.wong@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+South,Chumporn,47,QC,CN,91340,471,เอกนรินทร์ สุระคำแหง,AEKNARIN SURAKHAMHAENG,BRANCH MANAGER ,47QC,aeknarin.sura@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+South,Chumporn,47,QC,CN,91408,479,ราตรี พรมพัตร,RATREE PROMPAT,PSS,47QC,ratree.prom@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+South,Chumporn,47,QC,CN,27292,539,สุรพล เฮงประสาทพร,SURAPOL HENGPRASATPORN,PSSR,47QC,surapol.hang@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+South,Hatyai,24,QC,HY,25551,531,อนุชา คล้ายวุ่น,ANUCHA KLAYVUN,PSSR,24QC,anucha.klay@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+South,Hatyai,24,QC,HY,43810,641,มนต์ชัย จันทร์มุ่ย,MONCHAI CHANMUI,PSS,24QC,monchai.chan@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+South,Hatyai,24,QC,HY,65888,576,อรรถพล อักษรพาลี,AUTTAPON AUKSONPALEE,PSSR,24QC,auttapon.auks@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+South,Hatyai,24,QC,HY,82982,246,เอกรัตน์ สมัด,AKARAT SMAT,PSS,24QC,akarat.smat@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+South,Hatyai,24,QC,HY,91440,249,พรชนก ดำพัฒ,PHORNCHANOK DAMPHAT,PSS,24QC,phornchanok.Damp@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+South,Hatyai,24,QC,HY,69450,247,กิตติคุณ รักษ์วงศ์,KITTIKUN RAKWONG,ISR,24QC,kittikun.rakw@metrocat.com,Active,9/11/2026,ไม่พบในสองชีท
+South,Hatyai,24,QC,HY,80283,248,พรรณราย ศรีสุวรรณ,PANNARAI SRISUWAN,ISR,24QC,pannarai.sris@metrocat.com,Active,9/11/2026,ไม่พบในสองชีท
+South,Hatyai,24,QC,HY,31625,530,ณปณต ธรรมปรีชาถาวร,NAPANOD THAMPREECHATHAWORN,REGION MANAGER (Parts),24QC,napanod.tham@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+South,Phuket,29,QC,PK,91698,161,พิทยารัตน์ นวลจริง,PITTAYARAT NUALJING,PSS,29QC,pittayarat.naul@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+South,Phuket,29,QC,PK,91278,293,มัณทนา จอมส่อง,MANTHANA JOMSONG,ISR,29QC,manthana.joms@metrocat.com,Active,9/11/2026,ไม่พบในสองชีท
+South,Phuket,29,QC,PK,90689,273,วิทยา หนูศิริ,WITYA HNUSIRI,PSSR (รักษาการBM),29QC,witya.hnus@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+South,Suratthani,27,QC,SR,69146,545,วีรวุธ มีแสง,WEERAWUT MEESANG,PSSR,27QC,weerawut.mees@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+South,Suratthani,27,QC,SR,91336,278,กัญจน์ณัฐชนก ปานทอง,KANNATCHANOK PANTHONG,PSS,27QC,kannatchanok.pant@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+South,Thungsong,43,QC,NR,82743,590,อัศวสิงห์ ด้วงทอง,ATSAWASING DUANGTONG,PSSR,43QC,atsawasing.duan@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+South,Thungsong,43,QC,NR,34504,538,ยงยุทธ เฮงประสาทพร,YONGYUTH HENGPRASATHPORN,BRANCH MANAGER ,43QC,yongyut.heng@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+South,Thungsong,43,QC,NR,74872,437,สุนิสา คล้ายวิเศษ,SUNISA KHLAIVISET,PSS,43QC,sunisa.khla@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Upper NE,Khon Kaen,26,QC,KN,78667,163,ชัยโชติ ฟองทอง,CHAICHOT FONGTONG,PSSR,26QC,chaichot.fong@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Upper NE,Khon Kaen,26,QC,KN,61200,599,ศักดิ์ศรี หงษ์คำจันทร์,SAKSRI HONGKHAMJAN,BRANCH MANAGER ,26QC,saksri.hong@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Upper NE,Khon Kaen,26,QC,KN,91430,260,ธนัญญา พรมสมุทร์,THANANYA PROMSAMUT,PSS,26QC,thananya.prom@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Upper NE,Khon Kaen,26,QC,KN,90638,267,ปวิช สมเพ็ชร,PAVIT SOMPHET,ISR,26QC,pavit.somp@metrocat.com,Active,9/11/2026,ไม่พบในสองชีท
+Upper NE,Loei,64,QC,LO,37580,528,ปรีชา อุมิตะ,PREECHA UMITA,BRANCH MANAGER ,64QC,preecha.umit@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Upper NE,Loei,64,QC,LO,90673,642,ศาสตราวุธ สายใจ,SADTRAWUT SAYJAI,PSS,64QC,sadtrawut.sayj@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Upper NE,Sakon Nakhon,46,QC,SN,36012,461,อนุตรศักดิ์ เรียนสร้อย,ANUSAK RIENSOI,BRANCH MANAGER ,46QC,anusak.rean@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Upper NE,Sakon Nakhon,46,QC,SN,28662,525,สิทธิชัย มัลละยัติ,SITTICHAI MULLAYAT,ABM,46QC,sittichai.mull@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Upper NE,Sakon Nakhon,46,QC,SN,84418,584,ปริวัตร พาพานทาง,PARIWAT PAPANTANG,PSS,46QC,pariwat.papa@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Upper NE,Udon Thani,36,QC,UD,88351,266,ภูมินทร์ จันทร์วงษ์,PHOOMIN JANTAWONG,PSSR,36QC,phoomin.jant@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Upper NE,Udon Thani,36,QC,UD,51300,365,มงคล คงสนิท,MONGKON KONGSANIT,PSS,36QC,mongkol.kong@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Upper NE,Udon Thani,36,QC,UD,91502,369,วรรณิภา ชฎา,WANNIPA CHADA,PSS,36QC,wannipa.chad@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Upper NE,Udon Thani,36,QC,UD,49726,589,สุนทร สระอุบล,SOONTHORN SRAUBOL,ISR,36QC,soonthorn.srau@metrocat.com,Active,9/11/2026,ไม่พบในสองชีท
+Upper NE,Udon Thani,36,QC,UD,90876,281,สถาพร มูลพฤกษ์,SATHAPORN MULPRUEK,REGION MANAGER (Parts),36QC,sathaporn.mulp@metrocat.com ,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+West,Karnchanaburi,40,QC,KB,85563,409,ภัคพล ทัชชวร,PHAKKHAPHON THATCHAWON,PSSR,40QC,phakkhaphon.that@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+West,Karnchanaburi,40,QC,KB,90552,406,นพดล ด้วงปลี,NOPPADON DUANGPLEE,PSSR,40QC,noppadon.duan@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+West,Karnchanaburi,40,QC,KB,90735,400,ณัฐพงษ์ คำบาง,NATTHAPONG KHAMBANG,BRANCH MANAGER ,40QC,natthapong.kham@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+West,Karnchanaburi,40,QC,KB,91930,432,ไอริณ ชนะภัย,AIRIN CHANAPHAI,PSS,40QC,airin.chan@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+West,Mahachai,22,QC,MC,69666,123,ฤกษ์ดี วิจิตร,LEAKDEE WICHIT,PSSR,22QC,leakdee.wich@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+West,Mahachai,22,QC,MC,25262,652,เดชา ก่ำมอญ,DECHA KAMMORN,BRANCH MANAGER ,22QC,decha.kamm@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+West,Mahachai,22,QC,MC,85183,452,ชนุตน์ กระต่ายทอง,CHANUT KRATAITHONG,PSS,22QC,chanut.krat@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+West,Nakornpathom,52,QC,NP,90792,529,มโนพัทธ์ พัดบึ้ง,MANOPAT PADBUENG,PSSR,52QC,manopat.padb@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+West,Nakornpathom,52,QC,NP,57182,513,สมบูรณ์ อารี,SOMBOON AREE,PSSR,52QC,somboon.aree@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+West,Nakornpathom,52,QC,NP,90599,208,สุกฤษฎิ์ สอนปะละ,SUKRIT SONPALA,PSSR,52QC,sukrit.sonp@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+West,Nakornpathom,62,QC,NS,91259,537,นันทพัทธ์ โภชนา,NANTAPHAT PHOCHANA,PSSR,62QC,nantaphat.phoc@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+West,Nakornpathom,52,QC,NP,91445,535,ลักขณา บุญเปรม,LAKKHANA BOONPEM,BRANCH MANAGER ,52QC,lakkhana.boon@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+West,Nakornpathom,52,QC,NP,91814,367,กนกวรณ กาวีละ,KANOKWAN KAWEELA,PSS,52QC,kanokwan.kawe@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+West,Nakornpathom,52,QC,NP,91571,551,สิริกร เลิศคำ,SIRIKON LARDKURM,PSS,52QC,sirikon.lard@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+West,Nakornpathom,62,QC,NS,41335,570,เรืองศักดิ์ สีนวน,RUANGSAK SEENUAN,BRANCH MANAGER ,62QC,ruangsak.seen@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+West,Nakornpathom,62,QC,NS,91844,371,ปณิสรา แม้นสมุทร,PANISARA MANSAMUT,PSS,62QC,panisara.mans@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+West,Nakornpathom,52,QC,NP,90885,532,ณภัทร อัครินทร์พลัฏฐิ์,NAPHAT AKKHARINPALUST,REGION MANAGER (Parts),52QC,naphat.akkh@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+West,Parnburi,59,QC,PB,77479,227,นาวิน ไพฑูรย์,NAWIN PAITOON,PSSR (รักษาการBM),59QC,nawin.pait@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Central,Angthong,50,QC,AT,91626,467,ชลธิชา แย้มมนัส,CHONTICHA YAEMMANAS,PSS,50QC,chonticha.yaem@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Central,Angthong,50,QC,AT,92005,467,ชลธิชา แย้มมนัส,CHONTICHA YAEMMANAS,PSS,50QC,chonticha.yaem@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+East,Chonburi,34,QC,CB,92081,488,วาสนา จันทร์ศรี,WATSANA JANSEE,PSS,34QC,watsana.jans@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+South,Surat,27,QC,SR,92098,503,ธนวุฒิ บุตรสามบ่อ,THANAWUT BOOTHSAMBOR,BRANCH MANAGER ,27QC,thanawut.boot@metrocat.com,Active,9/11/2026,ลาออกแล้ว
+South,Thungsong,43,QC,NR,92036,481,ทิพย์กมล หนูในน้ำ,TIPKAMON NUNAINAM,PSS,43QC,tipkamon.nuna@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+North,Lampang,21,QC,LP,91584,512,ยชญ์ธเนศ วรรณศิริ,YODTHANETH WANNASIRI,BRANCH MANAGER,21QC,yodthaneth.wann@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Upper Northeast,Khon Kaen,26,QC,KN,92182,515,นำขบวน หมื่นกันยา,NUMKABAUN MEUNKANYA,ABM,26QC,numkabaun.meun@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+East,Rayong,42,QC,,91611,422,ธมลวรรณ มรรคสันต์,THAMONWAN MAKKASUN,ABM,42QC,thamonwan.makk@metrocat.com,Active,9/11/2026,ลาออกแล้ว
+South,Phuket,29,QC,PK,92170,514,อนุรักษ์ ฟองแพร่,ANURAK FONGPHARE,PSSR,29QC,anusak.fong@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Bangkok Metro,HQ,10,QC,HQ,92100,508,วลัยพรรณ พุดขุดทด,VALAIPAN PUTKUNTHOD,ISR,10QC,valaipan.putk@metrocat.com,Active,9/11/2026,ไม่พบในสองชีท
+West,Nakhornpathom,52,QC,NP,92188,,จันจิรา สงพรมทิพย์,JANJIRA SONGPROMTHIP,ISR,52QC,janjira.song@metrocat.com,Active,9/11/2026,ไม่พบในสองชีท
+South,Surat,27,QC,SR,91665,270,สมโชติ สิทธิพิทักษ์,SOMCHOT SITHIPITAK,ISR,27QC,somchot.sith@metrocat.com,Active,9/11/2026,ไม่พบในสองชีท
+North,Chiang Mai,23,QC,CM,92232,562,อนุกูล พงษ์ตาลุน,ANUKOOL PONGTALUN,BRANCH MANAGER,23QC,anukool.pong@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+Lower Northeast,Nakhon Ratchasima,28,QC,NM,92223,560,เอกชัย คล้ายมี,EKKACHAI KHLAIMEE,BRANCH MANAGER,28QC,ekkachai.khla@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+East,Chonburi,34,QC,CB,92217,559,วชิรวิทย์ ศรีทองเติม,WACHIRAWIT SRITHONGTERM,ARM,34QC,wachirawit.srit@metrocat.com,Active,9/11/2026,ลาออกแล้ว
+South,Hatyai,24,QC,HY,92216,561,ประเสริฐ เหล่าสุวรรณ,PRASERT LAOSUWAN,PSSR,24QC,prasert.laos@metrocat.com,Active,9/11/2026,อยู่ในรายชื่อทีมขาย
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,

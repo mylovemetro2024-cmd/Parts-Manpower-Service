@@ -1,0 +1,6 @@
+{
+  "name": "METRO | CAT ระบบจัดการค่าใช้จ่ายสาขา",
+  "description": "ระบบบันทึก ตรวจสอบ และอนุมัติเบิกจ่ายค่าใช้จ่ายสาขาสำหรับ METRO | CAT เพื่อความโปร่งใสและตรวจสอบได้ทุกขั้นตอน",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,1072 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // Global Safety Net (Default Deny)
+    // -------------------------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Helper Primitives
+    // -------------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() &&
+        'email_verified' in request.auth.token &&
+        request.auth.token.email_verified == true &&
+        'email' in request.auth.token &&
+        request.auth.token.email is string &&
+        request.auth.token.email.lower() == 'mylovemetro2024@gmail.com';
+    }
+
+    function isAllowedCompanyEmail() {
+      return isBootstrappedAdmin() || (
+        isSignedIn() &&
+        'email' in request.auth.token &&
+        request.auth.token.email is string &&
+        request.auth.token.email.lower().matches('^[^@\\s]+@metrocat\\.com$')
+      );
+    }
+
+    function hasUserProfile() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function userProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function userRole() {
+      return hasUserProfile() ? userProfile().role : 'hr';
+    }
+
+    function userBranchId() {
+      return hasUserProfile() ? userProfile().branchId : '';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (isAllowedCompanyEmail() && userRole() == 'admin');
+    }
+
+    function isHr() {
+      return isAllowedCompanyEmail() && userRole() == 'hr';
+    }
+
+    function isPartsSa() {
+      return isAllowedCompanyEmail() && userRole() == 'parts_sa';
+    }
+
+    function isViewer() {
+      return isAllowedCompanyEmail() && userRole() == 'viewer';
+    }
+
+    function isSupervisor() {
+      return isAllowedCompanyEmail() && userRole() == 'supervisor';
+    }
+
+    function isHqFinance() {
+      return isAllowedCompanyEmail() && userRole() == 'hq_finance';
+    }
+
+    function userAssignedBranchIds() {
+      return hasUserProfile() && ('assignedBranchIds' in userProfile()) && userProfile().assignedBranchIds is list
+        ? userProfile().assignedBranchIds
+        : [];
+    }
+
+    function supervisorCanAccessBranch(targetBranchId) {
+      return userBranchId() == 'ALL' ||
+        'ALL' in userAssignedBranchIds() ||
+        (userBranchId() != '' && targetBranchId == userBranchId()) ||
+        targetBranchId in userAssignedBranchIds();
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints
+    // -------------------------------------------------------------------------
+    function isValidSignatureDataUrl(val) {
+      return val is string &&
+        val.size() <= 80000 &&
+        (val == '' || val.matches('^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$'));
+    }
+
+    function isValidAvatarDataUrl(val) {
+      return val is string &&
+        val.size() <= 120000 &&
+        (val == '' || val.matches('^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$'));
+    }
+
+    function isValidAccountList(listVal) {
+      return listVal is list &&
+        listVal.size() <= 12 &&
+        (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() >= 1 && listVal[0].size() <= 40));
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'role', 'branchId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'role', 'branchId', 'assignedBranchIds', 'approvalTier',
+          'employeeCode', 'salesCode', 'position', 'costCenter', 'region', 'avatarDataUrl', 'signatureDataUrl',
+          'notificationsReadAt', 'lastLoginAt', 'loginCount', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.role in ['hr', 'parts_sa', 'viewer', 'admin', 'salesperson', 'supervisor', 'hq_finance'] &&
+        data.branchId is string && data.branchId.size() <= 128 && data.branchId.matches('^[a-zA-Z0-9_\\-]*$') &&
+        (!('assignedBranchIds' in data) || (
+          data.assignedBranchIds is list &&
+          data.assignedBranchIds.size() <= 50 &&
+          (data.assignedBranchIds.size() == 0 || (data.assignedBranchIds[0] is string && isValidId(data.assignedBranchIds[0])))
+        )) &&
+        (!('approvalTier' in data) || (
+          data.approvalTier is string &&
+          data.approvalTier in ['', 'sa_supervisor', 'sa_manager', 'general_manager', 'managing_director']
+        )) &&
+        (!('employeeCode' in data) || (data.employeeCode is string && data.employeeCode.size() <= 24)) &&
+        (!('salesCode' in data) || (data.salesCode is string && data.salesCode.size() <= 24)) &&
+        (!('position' in data) || (data.position is string && data.position.size() <= 80)) &&
+        (!('costCenter' in data) || (data.costCenter is string && data.costCenter.size() <= 24)) &&
+        (!('region' in data) || (data.region is string && data.region.size() <= 40)) &&
+        (!('avatarDataUrl' in data) || isValidAvatarDataUrl(data.avatarDataUrl)) &&
+        (!('signatureDataUrl' in data) || isValidSignatureDataUrl(data.signatureDataUrl)) &&
+        (!('notificationsReadAt' in data) || data.notificationsReadAt is timestamp) &&
+        (!('lastLoginAt' in data) || data.lastLoginAt is timestamp) &&
+        (!('loginCount' in data) || (data.loginCount is number && data.loginCount >= 0 && data.loginCount <= 1000000)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidLoginLog(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'role', 'branchId', 'loginAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'email', 'role', 'branchId', 'loginAt']) &&
+        isValidId(data.uid) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.role in ['hr', 'parts_sa', 'viewer', 'admin', 'salesperson', 'supervisor', 'hq_finance'] &&
+        data.branchId is string && data.branchId.size() <= 128 && data.branchId.matches('^[a-zA-Z0-9_\\-]*$') &&
+        data.loginAt is timestamp;
+    }
+
+    function isValidActivityLog(data) {
+      return data.keys().hasAll([
+          'actionType', 'targetCollection', 'targetId', 'targetRef',
+          'actorUid', 'actorName', 'actorEmail', 'actorRole',
+          'branchId', 'branchName', 'region', 'amount', 'status', 'details', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'actionType', 'targetCollection', 'targetId', 'targetRef',
+          'actorUid', 'actorName', 'actorEmail', 'actorRole',
+          'branchId', 'branchName', 'region', 'amount', 'status', 'details', 'createdAt'
+        ]) &&
+        data.actionType in [
+          'user_registered', 'user_login',
+          'expense_submitted', 'expense_resubmitted', 'expense_edited', 'expense_deleted',
+          'expense_supervisor_approved', 'expense_supervisor_rejected', 'expense_supervisor_final_rejected',
+          'expense_hq_disbursed', 'expense_hq_rejected', 'expense_hq_final_rejected',
+          'branch_created', 'branch_updated', 'branch_deleted',
+          'staff_created', 'staff_updated', 'staff_deleted',
+          'customer_created', 'customer_updated', 'customer_deleted',
+          'user_role_updated', 'master_synced',
+          'staff_request_submitted', 'staff_request_accepted', 'staff_request_progress',
+          'staff_request_rework', 'staff_request_resubmitted', 'staff_request_completed',
+          'staff_request_cancelled', 'staff_request_edited', 'staff_request_deleted'
+        ] &&
+        data.targetCollection in ['users', 'expenses', 'branches', 'staffDirectory', 'customers', 'staffRequests'] &&
+        data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128 &&
+        data.targetRef is string && data.targetRef.size() <= 160 &&
+        isValidId(data.actorUid) &&
+        data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 120 &&
+        data.actorEmail is string && data.actorEmail.size() <= 160 &&
+        data.actorRole in ['hr', 'parts_sa', 'viewer', 'admin', 'salesperson', 'supervisor', 'hq_finance'] &&
+        data.branchId is string && data.branchId.size() <= 128 &&
+        data.branchName is string && data.branchName.size() <= 120 &&
+        data.region is string && data.region.size() <= 40 &&
+        data.amount is number && data.amount >= 0 && data.amount <= 50000000 &&
+        data.status is string && data.status.size() <= 60 &&
+        data.details is string && data.details.size() <= 1000 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidBranch(data) {
+      return data.keys().hasAll(['code', 'name', 'monthlyBudget', 'alertThresholdPercent', 'isActive', 'createdByUid', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'code', 'name', 'region', 'storeNo', 'cc', 'storeCode', 'costCenter',
+          'monthlyBudget', 'alertThresholdPercent', 'isActive', 'createdByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.code is string && data.code.size() >= 2 && data.code.size() <= 24 && data.code.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        (!('region' in data) || (data.region is string && data.region.size() <= 40)) &&
+        (!('storeNo' in data) || (data.storeNo is string && data.storeNo.size() <= 16)) &&
+        (!('cc' in data) || (data.cc is string && data.cc.size() <= 16)) &&
+        (!('storeCode' in data) || (data.storeCode is string && data.storeCode.size() <= 16)) &&
+        (!('costCenter' in data) || (data.costCenter is string && data.costCenter.size() <= 24)) &&
+        data.monthlyBudget is number && data.monthlyBudget >= 0 && data.monthlyBudget <= 100000000 &&
+        data.alertThresholdPercent is number && data.alertThresholdPercent >= 1 && data.alertThresholdPercent <= 100 &&
+        data.isActive is bool &&
+        isValidId(data.createdByUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStaffMember(data) {
+      return data.keys().hasAll([
+          'employeeCode', 'nameTh', 'position', 'suggestedRole', 'region',
+          'branchId', 'branchName', 'costCenter', 'status', 'isActive',
+          'createdByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'employeeCode', 'salesCode', 'nameTh', 'nameEn', 'position', 'suggestedRole',
+          'region', 'branchId', 'branchName', 'storeCode', 'costCenter', 'email',
+          'status', 'listCheckResult', 'isActive', 'lastUpdate',
+          'createdByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.employeeCode is string && data.employeeCode.size() >= 1 && data.employeeCode.size() <= 24 &&
+        (!('salesCode' in data) || (data.salesCode is string && data.salesCode.size() <= 24)) &&
+        data.nameTh is string && data.nameTh.size() >= 1 && data.nameTh.size() <= 120 &&
+        (!('nameEn' in data) || (data.nameEn is string && data.nameEn.size() <= 120)) &&
+        data.position is string && data.position.size() >= 1 && data.position.size() <= 80 &&
+        data.suggestedRole in ['hr', 'parts_sa', 'viewer', 'admin', 'salesperson', 'supervisor', 'hq_finance'] &&
+        data.region is string && data.region.size() >= 1 && data.region.size() <= 40 &&
+        isValidId(data.branchId) &&
+        data.branchName is string && data.branchName.size() >= 1 && data.branchName.size() <= 120 &&
+        (!('storeCode' in data) || (data.storeCode is string && data.storeCode.size() <= 16)) &&
+        data.costCenter is string && data.costCenter.size() >= 1 && data.costCenter.size() <= 24 &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 160)) &&
+        data.status is string && data.status.size() >= 1 && data.status.size() <= 40 &&
+        (!('listCheckResult' in data) || (data.listCheckResult is string && data.listCheckResult.size() <= 80)) &&
+        data.isActive is bool &&
+        (!('lastUpdate' in data) || (data.lastUpdate is string && data.lastUpdate.size() <= 40)) &&
+        isValidId(data.createdByUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCustomer(data) {
+      return data.keys().hasAll(['code', 'name', 'isActive', 'createdByUid', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['code', 'name', 'isActive', 'createdByUid', 'createdAt', 'updatedAt']) &&
+        data.code is string && data.code.size() >= 2 && data.code.size() <= 40 && data.code.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 160 &&
+        data.isActive is bool &&
+        isValidId(data.createdByUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidExpenseClaim(data) {
+      return data.keys().hasAll([
+          'expenseNo', 'expenseDate', 'branchId', 'branchName', 'mainCategory', 'subCategory',
+          'amount', 'description', 'status', 'attachmentCount', 'submittedByUid', 'submittedByName',
+          'supervisorActionByName', 'rejectionReason', 'hqActionByName', 'paymentRef', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'expenseNo', 'expenseDate', 'branchId', 'branchName', 'costCenter', 'region', 'mainCategory', 'subCategory',
+          'fieldActivityType', 'customerCode', 'customerName',
+          'amount', 'description', 'status', 'approvalTierLabel', 'attachmentCount', 'submittedByUid', 'submittedByName',
+          'requesterName', 'requesterEmployeeCode', 'requesterSalesCode', 'requesterPosition',
+          'vehicleType', 'licensePlate', 'roundTripKm',
+          'supervisorActionByName', 'supervisorNote', 'supervisorSignatureDataUrl', 'rejectionReason',
+          'hqActionByName', 'hqNote', 'hqSignatureDataUrl', 'paymentRef', 'createdAt', 'updatedAt'
+        ]) &&
+        data.expenseNo is string && data.expenseNo.size() >= 4 && data.expenseNo.size() <= 40 && data.expenseNo.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.expenseDate is string && data.expenseDate.size() == 10 && data.expenseDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        isValidId(data.branchId) &&
+        data.branchName is string && data.branchName.size() >= 1 && data.branchName.size() <= 120 &&
+        (!('costCenter' in data) || (data.costCenter is string && data.costCenter.size() <= 24)) &&
+        (!('region' in data) || (data.region is string && data.region.size() <= 40)) &&
+        data.mainCategory in ['field_ops', 'branch_internal'] &&
+        data.subCategory is string && data.subCategory.size() >= 1 && data.subCategory.size() <= 80 &&
+        (!('fieldActivityType' in data) || (data.fieldActivityType is string && data.fieldActivityType in ['', 'customer_visit', 'internal_meeting'])) &&
+        (!('customerCode' in data) || (data.customerCode is string && data.customerCode.size() <= 40)) &&
+        (!('customerName' in data) || (data.customerName is string && data.customerName.size() <= 160)) &&
+        data.amount is number && data.amount > 0 && data.amount <= 50000000 &&
+        data.description is string && data.description.size() >= 2 && data.description.size() <= 1000 &&
+        data.status in ['pending_supervisor', 'pending_hq', 'disbursed', 'rejected', 'final_rejected'] &&
+        (!('approvalTierLabel' in data) || (data.approvalTierLabel is string && data.approvalTierLabel.size() <= 80)) &&
+        data.attachmentCount is number && data.attachmentCount >= 1 && data.attachmentCount <= 10 &&
+        isValidId(data.submittedByUid) &&
+        data.submittedByName is string && data.submittedByName.size() >= 1 && data.submittedByName.size() <= 120 &&
+        (!('requesterName' in data) || (data.requesterName is string && data.requesterName.size() >= 1 && data.requesterName.size() <= 120)) &&
+        (!('requesterEmployeeCode' in data) || (data.requesterEmployeeCode is string && data.requesterEmployeeCode.size() <= 24)) &&
+        (!('requesterSalesCode' in data) || (data.requesterSalesCode is string && data.requesterSalesCode.size() <= 24)) &&
+        (!('requesterPosition' in data) || (data.requesterPosition is string && data.requesterPosition.size() <= 80)) &&
+        (!('vehicleType' in data) || (data.vehicleType is string && data.vehicleType in ['', 'company', 'personal'])) &&
+        (!('licensePlate' in data) || (data.licensePlate is string && data.licensePlate.size() <= 40)) &&
+        (!('roundTripKm' in data) || (data.roundTripKm is number && data.roundTripKm >= 0 && data.roundTripKm <= 100000)) &&
+        data.supervisorActionByName is string && data.supervisorActionByName.size() <= 120 &&
+        (!('supervisorNote' in data) || (data.supervisorNote is string && data.supervisorNote.size() <= 500)) &&
+        (!('supervisorSignatureDataUrl' in data) || isValidSignatureDataUrl(data.supervisorSignatureDataUrl)) &&
+        data.rejectionReason is string && data.rejectionReason.size() <= 500 &&
+        data.hqActionByName is string && data.hqActionByName.size() <= 120 &&
+        (!('hqNote' in data) || (data.hqNote is string && data.hqNote.size() <= 500)) &&
+        (!('hqSignatureDataUrl' in data) || isValidSignatureDataUrl(data.hqSignatureDataUrl)) &&
+        data.paymentRef is string && data.paymentRef.size() <= 120 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidExpenseAttachment(data, expenseId) {
+      return data.keys().hasAll(['expenseId', 'fileName', 'mimeType', 'dataUrl', 'fileSizeBytes', 'uploadedByUid', 'createdAt']) &&
+        data.keys().hasOnly(['expenseId', 'fileName', 'mimeType', 'dataUrl', 'fileSizeBytes', 'uploadedByUid', 'createdAt']) &&
+        data.expenseId == expenseId &&
+        isValidId(data.expenseId) &&
+        data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 180 &&
+        data.mimeType in ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'] &&
+        data.dataUrl is string && data.dataUrl.size() >= 10 && data.dataUrl.size() <= 450000 &&
+        data.fileSizeBytes is number && data.fileSizeBytes > 0 && data.fileSizeBytes <= 450000 &&
+        isValidId(data.uploadedByUid) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidExpenseAuditLog(data, expenseId) {
+      return data.keys().hasAll(['expenseId', 'action', 'actorUid', 'actorName', 'actorRole', 'note', 'createdAt']) &&
+        data.keys().hasOnly(['expenseId', 'action', 'actorUid', 'actorName', 'actorRole', 'note', 'createdAt']) &&
+        data.expenseId == expenseId &&
+        isValidId(data.expenseId) &&
+        data.action in ['submitted', 'resubmitted', 'admin_updated', 'supervisor_approved', 'supervisor_rejected', 'supervisor_final_rejected', 'hq_disbursed', 'hq_rejected', 'hq_final_rejected'] &&
+        isValidId(data.actorUid) &&
+        data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 120 &&
+        data.actorRole in ['hr', 'parts_sa', 'viewer', 'admin', 'salesperson', 'supervisor', 'hq_finance'] &&
+        data.note is string && data.note.size() <= 500 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidStaffRequest(data) {
+      return data.keys().hasAll([
+          'requestNo', 'requestType', 'priority', 'effectiveDate', 'slaDueDate',
+          'staffId', 'employeeCode', 'salesCode', 'staffNameTh', 'staffNameEn',
+          'position', 'corporateEmail',
+          'fromBranchId', 'fromBranchName', 'targetBranchId', 'targetBranchName',
+          'requestedAccounts', 'completedAccounts', 'accountRefNote',
+          'status', 'hrNote', 'saNote', 'reworkReason', 'attachmentCount',
+          'submittedByUid', 'submittedByName', 'saAssignedUid', 'saAssignedName', 'saActionByName',
+          'acceptedAtMs', 'completedAtMs', 'staffSynced', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'requestNo', 'requestType', 'priority', 'effectiveDate', 'slaDueDate',
+          'staffId', 'employeeCode', 'salesCode', 'staffNameTh', 'staffNameEn', 'phone',
+          'position', 'previousPosition', 'corporateEmail',
+          'fromBranchId', 'fromBranchName', 'fromCostCenter', 'fromRegion',
+          'targetBranchId', 'targetBranchName', 'targetCostCenter', 'targetRegion',
+          'requestedAccounts', 'completedAccounts', 'accountRefNote',
+          'status', 'hrNote', 'saNote', 'reworkReason', 'attachmentCount',
+          'submittedByUid', 'submittedByName', 'submittedByEmail', 'hrSignatureDataUrl',
+          'saAssignedUid', 'saAssignedName', 'saActionByName', 'saSignatureDataUrl',
+          'acceptedAtMs', 'completedAtMs', 'staffSynced', 'createdAt', 'updatedAt'
+        ]) &&
+        data.requestNo is string && data.requestNo.size() >= 4 && data.requestNo.size() <= 40 && data.requestNo.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.requestType in ['new_hire', 'transfer', 'resign', 'info_update'] &&
+        data.priority in ['normal', 'urgent'] &&
+        data.effectiveDate is string && data.effectiveDate.size() == 10 && data.effectiveDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.slaDueDate is string && data.slaDueDate.size() == 10 && data.slaDueDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.staffId is string && data.staffId.size() <= 128 && data.staffId.matches('^[a-zA-Z0-9_\\-]*$') &&
+        data.employeeCode is string && data.employeeCode.size() >= 1 && data.employeeCode.size() <= 24 &&
+        data.salesCode is string && data.salesCode.size() <= 24 &&
+        data.staffNameTh is string && data.staffNameTh.size() >= 2 && data.staffNameTh.size() <= 120 &&
+        data.staffNameEn is string && data.staffNameEn.size() <= 120 &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 32)) &&
+        data.position is string && data.position.size() >= 1 && data.position.size() <= 80 &&
+        (!('previousPosition' in data) || (data.previousPosition is string && data.previousPosition.size() <= 80)) &&
+        data.corporateEmail is string && data.corporateEmail.size() <= 160 &&
+        data.fromBranchId is string && data.fromBranchId.size() <= 128 && data.fromBranchId.matches('^[a-zA-Z0-9_\\-]*$') &&
+        data.fromBranchName is string && data.fromBranchName.size() <= 120 &&
+        (!('fromCostCenter' in data) || (data.fromCostCenter is string && data.fromCostCenter.size() <= 24)) &&
+        (!('fromRegion' in data) || (data.fromRegion is string && data.fromRegion.size() <= 40)) &&
+        isValidId(data.targetBranchId) &&
+        data.targetBranchName is string && data.targetBranchName.size() >= 1 && data.targetBranchName.size() <= 120 &&
+        (!('targetCostCenter' in data) || (data.targetCostCenter is string && data.targetCostCenter.size() <= 24)) &&
+        (!('targetRegion' in data) || (data.targetRegion is string && data.targetRegion.size() <= 40)) &&
+        isValidAccountList(data.requestedAccounts) &&
+        isValidAccountList(data.completedAccounts) &&
+        data.accountRefNote is string && data.accountRefNote.size() <= 300 &&
+        data.status in ['pending_sa', 'in_progress', 'rework_hr', 'completed', 'cancelled'] &&
+        data.hrNote is string && data.hrNote.size() <= 1000 &&
+        data.saNote is string && data.saNote.size() <= 1000 &&
+        data.reworkReason is string && data.reworkReason.size() <= 500 &&
+        data.attachmentCount is number && data.attachmentCount >= 0 && data.attachmentCount <= 10 &&
+        isValidId(data.submittedByUid) &&
+        data.submittedByName is string && data.submittedByName.size() >= 1 && data.submittedByName.size() <= 120 &&
+        (!('submittedByEmail' in data) || (data.submittedByEmail is string && data.submittedByEmail.size() <= 160)) &&
+        (!('hrSignatureDataUrl' in data) || isValidSignatureDataUrl(data.hrSignatureDataUrl)) &&
+        data.saAssignedUid is string && data.saAssignedUid.size() <= 128 && data.saAssignedUid.matches('^[a-zA-Z0-9_\\-]*$') &&
+        data.saAssignedName is string && data.saAssignedName.size() <= 120 &&
+        data.saActionByName is string && data.saActionByName.size() <= 120 &&
+        (!('saSignatureDataUrl' in data) || isValidSignatureDataUrl(data.saSignatureDataUrl)) &&
+        data.acceptedAtMs is number && data.acceptedAtMs >= 0 &&
+        data.completedAtMs is number && data.completedAtMs >= 0 &&
+        data.staffSynced is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStaffRequestAttachment(data, requestId) {
+      return data.keys().hasAll(['requestId', 'fileName', 'mimeType', 'dataUrl', 'fileSizeBytes', 'uploadedByUid', 'createdAt']) &&
+        data.keys().hasOnly(['requestId', 'fileName', 'mimeType', 'dataUrl', 'fileSizeBytes', 'uploadedByUid', 'createdAt']) &&
+        data.requestId == requestId &&
+        isValidId(data.requestId) &&
+        data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 180 &&
+        data.mimeType in ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'] &&
+        data.dataUrl is string && data.dataUrl.size() >= 10 && data.dataUrl.size() <= 450000 &&
+        data.fileSizeBytes is number && data.fileSizeBytes > 0 && data.fileSizeBytes <= 450000 &&
+        isValidId(data.uploadedByUid) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidStaffRequestAuditLog(data, requestId) {
+      return data.keys().hasAll(['requestId', 'action', 'actorUid', 'actorName', 'actorRole', 'note', 'createdAt']) &&
+        data.keys().hasOnly(['requestId', 'action', 'actorUid', 'actorName', 'actorRole', 'note', 'createdAt']) &&
+        data.requestId == requestId &&
+        isValidId(data.requestId) &&
+        data.action in [
+          'submitted', 'resubmitted', 'sa_accepted', 'sa_progress_saved',
+          'sa_rework', 'sa_completed', 'cancelled', 'admin_updated'
+        ] &&
+        isValidId(data.actorUid) &&
+        data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 120 &&
+        data.actorRole in ['hr', 'parts_sa', 'viewer', 'admin', 'salesperson', 'supervisor', 'hq_finance'] &&
+        data.note is string && data.note.size() <= 500 &&
+        data.createdAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules: /users/{userId}
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isAllowedCompanyEmail() && isValidId(userId) && (
+        request.auth.uid == userId || isAdmin()
+      );
+      allow list: if isAllowedCompanyEmail() && (
+        existing().uid == request.auth.uid || isAdmin()
+      );
+      allow create: if isAllowedCompanyEmail() && isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidUserProfile(incoming()) &&
+        incoming().keys().hasAll(['lastLoginAt', 'loginCount']) &&
+        incoming().uid == request.auth.uid &&
+        incoming().lastLoginAt == request.time &&
+        incoming().loginCount == 1 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          (isBootstrappedAdmin() && incoming().role == 'admin') ||
+          (!isBootstrappedAdmin() && incoming().role in ['hr', 'viewer', 'salesperson'])
+        );
+      allow update: if isAllowedCompanyEmail() && isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().updatedAt == request.time && (
+          (
+            isAdmin() &&
+            (!('createdAt' in existing()) || !(existing().createdAt is timestamp) || incoming().createdAt == existing().createdAt)
+          ) || (
+            request.auth.uid == userId &&
+            (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt) &&
+            incoming().role == existing().role &&
+            (
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly(['lastLoginAt', 'loginCount', 'updatedAt']) &&
+                incoming().lastLoginAt == request.time
+              ) ||
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'lastLoginAt', 'loginCount', 'employeeCode', 'salesCode', 'position', 'costCenter', 'region', 'updatedAt'
+                ]) &&
+                incoming().lastLoginAt == request.time
+              ) ||
+              (existing().role in ['hr', 'salesperson', 'admin'] && incoming().diff(existing()).affectedKeys().hasOnly([
+                'displayName', 'branchId', 'assignedBranchIds', 'employeeCode', 'salesCode', 'position', 'costCenter', 'region', 'avatarDataUrl', 'signatureDataUrl', 'updatedAt'
+              ])) ||
+              (!(existing().role in ['hr', 'salesperson', 'admin']) && incoming().diff(existing()).affectedKeys().hasOnly([
+                'displayName', 'employeeCode', 'salesCode', 'position', 'costCenter', 'region', 'avatarDataUrl', 'signatureDataUrl', 'updatedAt'
+              ])) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['avatarDataUrl', 'updatedAt']) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['signatureDataUrl', 'updatedAt']) ||
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly(['notificationsReadAt', 'updatedAt']) &&
+                incoming().notificationsReadAt == request.time
+              )
+            )
+          )
+        );
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules: /loginLogs/{logId}
+    // -------------------------------------------------------------------------
+    match /loginLogs/{logId} {
+      allow get: if isAllowedCompanyEmail() && isValidId(logId) && (
+        existing().uid == request.auth.uid || isAdmin() || isHr() || isPartsSa() || isHqFinance()
+      );
+      allow list: if isAllowedCompanyEmail() && (
+        existing().uid == request.auth.uid || isAdmin() || isHr() || isPartsSa() || isHqFinance()
+      );
+      allow create: if isAllowedCompanyEmail() && isValidId(logId) &&
+        isValidLoginLog(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().loginAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules: /activityLogs/{logId}
+    // -------------------------------------------------------------------------
+    match /activityLogs/{logId} {
+      allow get: if isAllowedCompanyEmail() && isValidId(logId) && (
+        existing().actorUid == request.auth.uid || isAdmin() || isHr() || isPartsSa() || isHqFinance()
+      );
+      allow list: if isAllowedCompanyEmail() && (
+        existing().actorUid == request.auth.uid || isAdmin() || isHr() || isPartsSa() || isHqFinance()
+      );
+      allow create: if isAllowedCompanyEmail() && isValidId(logId) &&
+        isValidActivityLog(incoming()) &&
+        incoming().actorUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules: /branches/{branchId}
+    // -------------------------------------------------------------------------
+    match /branches/{branchId} {
+      allow get: if isAllowedCompanyEmail() && isValidId(branchId);
+      allow list: if isAllowedCompanyEmail() && (
+        existing().isActive == true || isAdmin() || isHqFinance() || isHr() || isPartsSa()
+      );
+      allow create: if isAdmin() && isValidId(branchId) &&
+        isValidBranch(incoming()) &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(branchId) &&
+        isValidBranch(incoming()) &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'code', 'name', 'region', 'storeNo', 'cc', 'storeCode', 'costCenter',
+          'monthlyBudget', 'alertThresholdPercent', 'isActive', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(branchId);
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules: /staffDirectory/{staffId}
+    // -------------------------------------------------------------------------
+    function canReadStaffRecord(data) {
+      return isAdmin() ||
+        isHr() ||
+        isPartsSa() ||
+        isHqFinance() ||
+        (isSupervisor() && supervisorCanAccessBranch(data.branchId)) ||
+        (isAllowedCompanyEmail() && 'email' in data && data.email != '' && data.email == request.auth.token.email.lower());
+    }
+
+    match /staffDirectory/{staffId} {
+      allow get: if isAllowedCompanyEmail() && isValidId(staffId) && canReadStaffRecord(existing());
+      allow list: if isAllowedCompanyEmail() && (
+        isAdmin() ||
+        isHr() ||
+        isPartsSa() ||
+        isHqFinance() ||
+        (isSupervisor() && supervisorCanAccessBranch(existing().branchId)) ||
+        existing().email == request.auth.token.email.lower()
+      );
+      allow create: if (isAdmin() || isPartsSa()) && isValidId(staffId) &&
+        isValidStaffMember(incoming()) &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if (isAdmin() || isPartsSa()) && isValidId(staffId) &&
+        isValidStaffMember(incoming()) &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(staffId);
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules: /customers/{customerId}
+    // -------------------------------------------------------------------------
+    match /customers/{customerId} {
+      allow get: if isAllowedCompanyEmail() && isValidId(customerId);
+      allow list: if isAllowedCompanyEmail() && (existing().isActive == true || isAdmin() || isHqFinance());
+      allow create: if isAdmin() && isValidId(customerId) &&
+        isValidCustomer(incoming()) &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(customerId) &&
+        isValidCustomer(incoming()) &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['code', 'name', 'isActive', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(customerId);
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules: /staffRequests/{requestId}
+    // -------------------------------------------------------------------------
+    function canReadStaffRequest(data) {
+      return isAdmin() ||
+        isHr() ||
+        isPartsSa() ||
+        isViewer() ||
+        isHqFinance() ||
+        data.submittedByUid == request.auth.uid ||
+        (isSupervisor() && (
+          supervisorCanAccessBranch(data.targetBranchId) ||
+          (data.fromBranchId != '' && supervisorCanAccessBranch(data.fromBranchId))
+        ));
+    }
+
+    match /staffRequests/{requestId} {
+      allow get: if isAllowedCompanyEmail() && isValidId(requestId) && canReadStaffRequest(existing());
+      allow list: if isAllowedCompanyEmail() && (
+        isAdmin() ||
+        isHr() ||
+        isPartsSa() ||
+        isViewer() ||
+        isHqFinance() ||
+        existing().submittedByUid == request.auth.uid ||
+        (isSupervisor() && (
+          supervisorCanAccessBranch(existing().targetBranchId) ||
+          (existing().fromBranchId != '' && supervisorCanAccessBranch(existing().fromBranchId))
+        ))
+      );
+
+      allow create: if isAllowedCompanyEmail() && isValidId(requestId) &&
+        isValidStaffRequest(incoming()) &&
+        incoming().submittedByUid == request.auth.uid &&
+        incoming().reworkReason == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/branches/$(incoming().targetBranchId)) &&
+        (incoming().fromBranchId == '' || exists(/databases/$(database)/documents/branches/$(incoming().fromBranchId))) &&
+        (
+          (
+            (isHr() || isAdmin()) &&
+            incoming().status == 'pending_sa' &&
+            incoming().saAssignedUid == '' &&
+            incoming().saAssignedName == '' &&
+            incoming().saActionByName == '' &&
+            incoming().acceptedAtMs == 0 &&
+            incoming().completedAtMs == 0 &&
+            incoming().staffSynced == false &&
+            incoming().completedAccounts.size() == 0
+          ) || (
+            (isHr() || isPartsSa() || isAdmin()) &&
+            requestId.matches('^sheet-hr-[0-9]{3,}$') &&
+            incoming().requestNo.matches('^MC-SHEET-[0-9]{3,}$') &&
+            (
+              (
+                incoming().status == 'pending_sa' &&
+                incoming().saAssignedUid == '' &&
+                incoming().saAssignedName == '' &&
+                incoming().saActionByName == '' &&
+                incoming().acceptedAtMs == 0 &&
+                incoming().completedAtMs == 0 &&
+                incoming().staffSynced == false &&
+                incoming().completedAccounts.size() == 0
+              ) || (
+                incoming().status == 'completed' &&
+                incoming().staffSynced == true &&
+                incoming().completedAtMs > 0 &&
+                incoming().saActionByName.size() >= 1
+              )
+            )
+          )
+        );
+
+      allow update: if isAllowedCompanyEmail() && isValidId(requestId) &&
+        isValidStaffRequest(incoming()) &&
+        incoming().updatedAt == request.time && (
+          (
+            isAdmin() &&
+            incoming().requestNo == existing().requestNo &&
+            incoming().submittedByUid == existing().submittedByUid &&
+            incoming().createdAt == existing().createdAt
+          ) || (
+            !(existing().status in ['completed', 'cancelled']) &&
+            incoming().requestNo == existing().requestNo &&
+            incoming().requestType == existing().requestType &&
+            incoming().submittedByUid == existing().submittedByUid &&
+            incoming().submittedByName == existing().submittedByName &&
+            incoming().createdAt == existing().createdAt && (
+              // HR / Submitter edits while pending_sa or resubmits after rework_hr
+              (
+                (isHr() || existing().submittedByUid == request.auth.uid) &&
+                existing().status in ['pending_sa', 'rework_hr'] &&
+                (
+                  (
+                    incoming().status == 'pending_sa' &&
+                    incoming().reworkReason == '' &&
+                    incoming().diff(existing()).affectedKeys().hasOnly([
+                      'priority', 'effectiveDate', 'slaDueDate',
+                      'staffId', 'employeeCode', 'salesCode', 'staffNameTh', 'staffNameEn', 'phone',
+                      'position', 'previousPosition', 'corporateEmail',
+                      'fromBranchId', 'fromBranchName', 'fromCostCenter', 'fromRegion',
+                      'targetBranchId', 'targetBranchName', 'targetCostCenter', 'targetRegion',
+                      'requestedAccounts', 'hrNote', 'hrSignatureDataUrl', 'attachmentCount',
+                      'status', 'reworkReason', 'updatedAt'
+                    ]) &&
+                    exists(/databases/$(database)/documents/branches/$(incoming().targetBranchId)) &&
+                    (incoming().fromBranchId == '' || exists(/databases/$(database)/documents/branches/$(incoming().fromBranchId)))
+                  ) || (
+                    incoming().status == 'cancelled' &&
+                    incoming().reworkReason.size() >= 2 &&
+                    incoming().diff(existing()).affectedKeys().hasOnly([
+                      'status', 'reworkReason', 'updatedAt'
+                    ])
+                  )
+                )
+              ) ||
+              // Parts MKT SA workflow actions
+              (
+                isPartsSa() &&
+                existing().status in ['pending_sa', 'in_progress'] &&
+                (
+                  (
+                    existing().status == 'pending_sa' &&
+                    incoming().status == 'in_progress' &&
+                    incoming().saAssignedUid == request.auth.uid &&
+                    incoming().saAssignedName.size() >= 1 &&
+                    incoming().acceptedAtMs > 0 &&
+                    incoming().diff(existing()).affectedKeys().hasOnly([
+                      'status', 'saAssignedUid', 'saAssignedName', 'acceptedAtMs', 'saNote', 'updatedAt'
+                    ])
+                  ) || (
+                    incoming().status == 'in_progress' &&
+                    incoming().saAssignedUid == request.auth.uid &&
+                    incoming().saAssignedName.size() >= 1 &&
+                    incoming().acceptedAtMs > 0 &&
+                    incoming().diff(existing()).affectedKeys().hasOnly([
+                      'status', 'saAssignedUid', 'saAssignedName', 'acceptedAtMs',
+                      'salesCode', 'corporateEmail', 'completedAccounts', 'accountRefNote', 'saNote', 'updatedAt'
+                    ])
+                  ) || (
+                    incoming().status == 'rework_hr' &&
+                    incoming().reworkReason.size() >= 2 &&
+                    incoming().saActionByName.size() >= 1 &&
+                    incoming().diff(existing()).affectedKeys().hasOnly([
+                      'status', 'saAssignedUid', 'saAssignedName', 'saActionByName', 'saNote', 'reworkReason', 'updatedAt'
+                    ])
+                  ) || (
+                    incoming().status == 'completed' &&
+                    incoming().saActionByName.size() >= 1 &&
+                    incoming().completedAtMs > 0 &&
+                    incoming().reworkReason == '' &&
+                    incoming().diff(existing()).affectedKeys().hasOnly([
+                      'status', 'saAssignedUid', 'saAssignedName', 'saActionByName', 'saSignatureDataUrl',
+                      'acceptedAtMs', 'completedAtMs', 'salesCode', 'corporateEmail',
+                      'completedAccounts', 'accountRefNote', 'saNote', 'reworkReason', 'staffSynced', 'updatedAt'
+                    ])
+                  )
+                )
+              )
+            )
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(requestId);
+
+      // -----------------------------------------------------------------------
+      // Subcollection: /staffRequests/{requestId}/attachments/{attachmentId}
+      // -----------------------------------------------------------------------
+      match /attachments/{attachmentId} {
+        allow get: if isAllowedCompanyEmail() && isValidId(requestId) && isValidId(attachmentId) &&
+          exists(/databases/$(database)/documents/staffRequests/$(requestId)) &&
+          canReadStaffRequest(get(/databases/$(database)/documents/staffRequests/$(requestId)).data);
+
+        allow list: if isAllowedCompanyEmail() && isValidId(requestId) &&
+          existing().requestId == requestId &&
+          exists(/databases/$(database)/documents/staffRequests/$(requestId)) &&
+          canReadStaffRequest(get(/databases/$(database)/documents/staffRequests/$(requestId)).data);
+
+        allow create: if isAllowedCompanyEmail() && isValidId(requestId) && isValidId(attachmentId) &&
+          isValidStaffRequestAttachment(incoming(), requestId) &&
+          incoming().uploadedByUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          existsAfter(/databases/$(database)/documents/staffRequests/$(requestId)) &&
+          (
+            isAdmin() ||
+            isHr() ||
+            getAfter(/databases/$(database)/documents/staffRequests/$(requestId)).data.submittedByUid == request.auth.uid
+          );
+
+        allow update: if false;
+
+        allow delete: if isAllowedCompanyEmail() && isValidId(requestId) && isValidId(attachmentId) &&
+          exists(/databases/$(database)/documents/staffRequests/$(requestId)) &&
+          (
+            isAdmin() ||
+            (
+              (isHr() || existing().uploadedByUid == request.auth.uid) &&
+              get(/databases/$(database)/documents/staffRequests/$(requestId)).data.status in ['pending_sa', 'rework_hr']
+            )
+          );
+      }
+
+      // -----------------------------------------------------------------------
+      // Subcollection: /staffRequests/{requestId}/auditLogs/{logId}
+      // -----------------------------------------------------------------------
+      match /auditLogs/{logId} {
+        allow get: if isAllowedCompanyEmail() && isValidId(requestId) && isValidId(logId) &&
+          exists(/databases/$(database)/documents/staffRequests/$(requestId)) &&
+          canReadStaffRequest(get(/databases/$(database)/documents/staffRequests/$(requestId)).data);
+
+        allow list: if isAllowedCompanyEmail() && isValidId(requestId) &&
+          existing().requestId == requestId &&
+          exists(/databases/$(database)/documents/staffRequests/$(requestId)) &&
+          canReadStaffRequest(get(/databases/$(database)/documents/staffRequests/$(requestId)).data);
+
+        allow create: if isAllowedCompanyEmail() && isValidId(requestId) && isValidId(logId) &&
+          isValidStaffRequestAuditLog(incoming(), requestId) &&
+          incoming().actorUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          existsAfter(/databases/$(database)/documents/staffRequests/$(requestId)) &&
+          (
+            isAdmin() ||
+            ((isHr() || isPartsSa()) && requestId.matches('^sheet-hr-[0-9]{3,}$') && incoming().action in ['submitted', 'sa_completed']) ||
+            (incoming().action in ['submitted', 'resubmitted', 'cancelled'] && (isHr() || getAfter(/databases/$(database)/documents/staffRequests/$(requestId)).data.submittedByUid == request.auth.uid)) ||
+            (incoming().action in ['sa_accepted', 'sa_progress_saved', 'sa_rework', 'sa_completed'] && isPartsSa())
+          );
+
+        allow update: if false;
+        allow delete: if isAdmin() && isValidId(requestId) && isValidId(logId);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules: /expenses/{expenseId}
+    // -------------------------------------------------------------------------
+    function canReadExpense(data) {
+      return isAdmin() ||
+        isHqFinance() ||
+        data.submittedByUid == request.auth.uid ||
+        (isSupervisor() && supervisorCanAccessBranch(data.branchId));
+    }
+
+    match /expenses/{expenseId} {
+      allow get: if isAllowedCompanyEmail() && isValidId(expenseId) && canReadExpense(existing());
+      allow list: if isAllowedCompanyEmail() && (
+        existing().submittedByUid == request.auth.uid ||
+        isAdmin() ||
+        isHqFinance() ||
+        (isSupervisor() && supervisorCanAccessBranch(existing().branchId))
+      );
+
+      allow create: if isAllowedCompanyEmail() && isValidId(expenseId) &&
+        isValidExpenseClaim(incoming()) &&
+        incoming().keys().hasAll(['requesterName', 'vehicleType', 'licensePlate', 'roundTripKm', 'fieldActivityType', 'customerCode', 'customerName']) &&
+        incoming().submittedByUid == request.auth.uid &&
+        incoming().status == 'pending_supervisor' &&
+        incoming().supervisorActionByName == '' &&
+        incoming().rejectionReason == '' &&
+        incoming().hqActionByName == '' &&
+        incoming().paymentRef == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/branches/$(incoming().branchId));
+
+      allow update: if isAllowedCompanyEmail() && isValidId(expenseId) &&
+        incoming().updatedAt == request.time && (
+          (
+            isAdmin() &&
+            incoming().status in ['pending_supervisor', 'pending_hq', 'disbursed', 'rejected', 'final_rejected'] &&
+            (!('expenseNo' in existing()) || !(existing().expenseNo is string) || existing().expenseNo.size() < 4 || existing().expenseNo.size() > 40 || !existing().expenseNo.matches('^[a-zA-Z0-9_\\-]+$') || incoming().expenseNo == existing().expenseNo) &&
+            (!('submittedByUid' in existing()) || !isValidId(existing().submittedByUid) || incoming().submittedByUid == existing().submittedByUid) &&
+            (!('createdAt' in existing()) || !(existing().createdAt is timestamp) || incoming().createdAt == existing().createdAt) &&
+            (
+              isValidExpenseClaim(incoming()) ||
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'expenseNo', 'expenseDate', 'branchId', 'branchName', 'costCenter', 'region', 'mainCategory', 'subCategory',
+                  'fieldActivityType', 'customerCode', 'customerName',
+                  'amount', 'description', 'status', 'approvalTierLabel', 'attachmentCount', 'submittedByUid', 'submittedByName',
+                  'requesterName', 'requesterEmployeeCode', 'requesterSalesCode', 'requesterPosition',
+                  'vehicleType', 'licensePlate', 'roundTripKm',
+                  'supervisorActionByName', 'supervisorNote', 'supervisorSignatureDataUrl', 'rejectionReason',
+                  'hqActionByName', 'hqNote', 'hqSignatureDataUrl', 'paymentRef', 'createdAt', 'updatedAt'
+                ]) &&
+                (!('rejectionReason' in incoming()) || (incoming().rejectionReason is string && incoming().rejectionReason.size() <= 500)) &&
+                (!('paymentRef' in incoming()) || (incoming().paymentRef is string && incoming().paymentRef.size() <= 120))
+              )
+            )
+          ) || (
+            isValidExpenseClaim(incoming()) &&
+            (!('expenseNo' in existing()) || incoming().expenseNo == existing().expenseNo) &&
+            (!('submittedByUid' in existing()) || incoming().submittedByUid == existing().submittedByUid) &&
+            (!('submittedByName' in existing()) || !(existing().submittedByName is string) || existing().submittedByName == '' || incoming().submittedByName == existing().submittedByName) &&
+            (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt) && (
+              (
+                existing().submittedByUid == request.auth.uid &&
+                existing().status in ['rejected', 'pending_supervisor'] &&
+                incoming().status == 'pending_supervisor' &&
+                incoming().rejectionReason == '' &&
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'expenseDate', 'branchId', 'branchName', 'costCenter', 'region', 'mainCategory', 'subCategory',
+                  'fieldActivityType', 'customerCode', 'customerName',
+                  'amount', 'description', 'requesterName', 'requesterEmployeeCode', 'requesterSalesCode', 'requesterPosition',
+                  'vehicleType', 'licensePlate', 'roundTripKm',
+                  'attachmentCount', 'status', 'approvalTierLabel', 'rejectionReason', 'updatedAt'
+                ]) &&
+                exists(/databases/$(database)/documents/branches/$(incoming().branchId))
+              ) ||
+              (
+                isSupervisor() &&
+                supervisorCanAccessBranch(existing().branchId) &&
+                existing().status == 'pending_supervisor' &&
+                (
+                  (
+                    incoming().status == 'pending_hq' &&
+                    incoming().rejectionReason == '' &&
+                    incoming().supervisorActionByName.size() >= 1 &&
+                    incoming().diff(existing()).affectedKeys().hasOnly([
+                      'status', 'approvalTierLabel', 'supervisorActionByName', 'supervisorNote', 'supervisorSignatureDataUrl', 'rejectionReason', 'updatedAt'
+                    ])
+                  ) || (
+                    incoming().status in ['rejected', 'final_rejected'] &&
+                    incoming().rejectionReason.size() >= 2 &&
+                    incoming().supervisorActionByName.size() >= 1 &&
+                    incoming().diff(existing()).affectedKeys().hasOnly([
+                      'status', 'approvalTierLabel', 'supervisorActionByName', 'supervisorNote', 'supervisorSignatureDataUrl', 'rejectionReason', 'updatedAt'
+                    ])
+                  )
+                )
+              ) ||
+              (
+                isHqFinance() &&
+                existing().status == 'pending_hq' &&
+                (
+                  (
+                    incoming().status == 'disbursed' &&
+                    incoming().rejectionReason == '' &&
+                    incoming().hqActionByName.size() >= 1 &&
+                    incoming().diff(existing()).affectedKeys().hasOnly([
+                      'status', 'approvalTierLabel', 'hqActionByName', 'hqNote', 'hqSignatureDataUrl', 'paymentRef', 'rejectionReason', 'updatedAt'
+                    ])
+                  ) || (
+                    incoming().status in ['rejected', 'final_rejected'] &&
+                    incoming().rejectionReason.size() >= 2 &&
+                    incoming().hqActionByName.size() >= 1 &&
+                    incoming().diff(existing()).affectedKeys().hasOnly([
+                      'status', 'approvalTierLabel', 'hqActionByName', 'hqNote', 'hqSignatureDataUrl', 'rejectionReason', 'updatedAt'
+                    ])
+                  )
+                )
+              )
+            )
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(expenseId);
+
+      match /attachments/{attachmentId} {
+        allow get: if isAllowedCompanyEmail() && isValidId(expenseId) && isValidId(attachmentId) &&
+          exists(/databases/$(database)/documents/expenses/$(expenseId)) &&
+          canReadExpense(get(/databases/$(database)/documents/expenses/$(expenseId)).data);
+
+        allow list: if isAllowedCompanyEmail() && isValidId(expenseId) &&
+          existing().expenseId == expenseId &&
+          exists(/databases/$(database)/documents/expenses/$(expenseId)) &&
+          canReadExpense(get(/databases/$(database)/documents/expenses/$(expenseId)).data);
+
+        allow create: if isAllowedCompanyEmail() && isValidId(expenseId) && isValidId(attachmentId) &&
+          isValidExpenseAttachment(incoming(), expenseId) &&
+          incoming().uploadedByUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          existsAfter(/databases/$(database)/documents/expenses/$(expenseId)) &&
+          (
+            isAdmin() ||
+            getAfter(/databases/$(database)/documents/expenses/$(expenseId)).data.submittedByUid == request.auth.uid
+          );
+
+        allow update: if false;
+
+        allow delete: if isAllowedCompanyEmail() && isValidId(expenseId) && isValidId(attachmentId) &&
+          exists(/databases/$(database)/documents/expenses/$(expenseId)) &&
+          (
+            isAdmin() ||
+            (
+              existing().uploadedByUid == request.auth.uid &&
+              get(/databases/$(database)/documents/expenses/$(expenseId)).data.submittedByUid == request.auth.uid &&
+              get(/databases/$(database)/documents/expenses/$(expenseId)).data.status in ['rejected', 'pending_supervisor']
+            )
+          );
+      }
+
+      match /auditLogs/{logId} {
+        allow get: if isAllowedCompanyEmail() && isValidId(expenseId) && isValidId(logId) &&
+          exists(/databases/$(database)/documents/expenses/$(expenseId)) &&
+          canReadExpense(get(/databases/$(database)/documents/expenses/$(expenseId)).data);
+
+        allow list: if isAllowedCompanyEmail() && isValidId(expenseId) &&
+          existing().expenseId == expenseId &&
+          exists(/databases/$(database)/documents/expenses/$(expenseId)) &&
+          canReadExpense(get(/databases/$(database)/documents/expenses/$(expenseId)).data);
+
+        allow create: if isAllowedCompanyEmail() && isValidId(expenseId) && isValidId(logId) &&
+          isValidExpenseAuditLog(incoming(), expenseId) &&
+          incoming().actorUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          existsAfter(/databases/$(database)/documents/expenses/$(expenseId)) &&
+          (
+            isAdmin() ||
+            (incoming().action in ['submitted', 'resubmitted'] && getAfter(/databases/$(database)/documents/expenses/$(expenseId)).data.submittedByUid == request.auth.uid) ||
+            (incoming().action in ['supervisor_approved', 'supervisor_rejected', 'supervisor_final_rejected'] && isSupervisor()) ||
+            (incoming().action in ['hq_disbursed', 'hq_rejected', 'hq_final_rejected'] && isHqFinance())
+          );
+
+        allow update: if false;
+        allow delete: if isAdmin() && isValidId(expenseId) && isValidId(logId);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules: /counters/{counterId}
+    // -------------------------------------------------------------------------
+    match /counters/{counterId} {
+      allow get: if isAllowedCompanyEmail() && isValidId(counterId) && counterId.matches('^(expense|staff_req)_[0-9]{6}$');
+      allow list: if false;
+      allow create: if isAllowedCompanyEmail() && isValidId(counterId) &&
+        counterId.matches('^(expense|staff_req)_[0-9]{6}$') &&
+        incoming().keys().hasAll(['dateKey', 'seq', 'updatedAt']) &&
+        incoming().keys().hasOnly(['dateKey', 'seq', 'updatedAt']) &&
+        incoming().dateKey is string && incoming().dateKey.size() == 6 &&
+        incoming().dateKey.matches('^[0-9]{6}$') &&
+        incoming().seq == 1 &&
+        incoming().updatedAt == request.time;
+      allow update: if isAllowedCompanyEmail() && isValidId(counterId) &&
+        counterId.matches('^(expense|staff_req)_[0-9]{6}$') &&
+        incoming().keys().hasAll(['dateKey', 'seq', 'updatedAt']) &&
+        incoming().keys().hasOnly(['dateKey', 'seq', 'updatedAt']) &&
+        incoming().dateKey == existing().dateKey &&
+        incoming().seq is number &&
+        incoming().seq == existing().seq + 1 &&
+        incoming().seq <= 999999 &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+  }
+}

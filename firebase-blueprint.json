@@ -1,0 +1,1387 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated METRO | CAT staff profile with role and assigned branch.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Staff full name in Thai or English",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Company email address (@metrocat.com) or bootstrapped admin email (PII)",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "description": "Access role within the platform workflow",
+          "enum": ["hr", "parts_sa", "viewer", "admin", "salesperson", "supervisor", "hq_finance"]
+        },
+        "branchId": {
+          "type": "string",
+          "description": "Primary assigned branch ID",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "assignedBranchIds": {
+          "type": "array",
+          "description": "Optional list of assigned branch IDs for multi-branch RM/supervisors (max 50)",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-zA-Z0-9_\\-]+$"
+          }
+        },
+        "approvalTier": {
+          "type": "string",
+          "description": "Optional value-based approval authority tier",
+          "enum": ["", "sa_supervisor", "sa_manager", "general_manager", "managing_director"]
+        },
+        "employeeCode": {
+          "type": "string",
+          "description": "HR employee code from Sales & Store master (e.g. 90660)",
+          "minLength": 0,
+          "maxLength": 24
+        },
+        "salesCode": {
+          "type": "string",
+          "description": "Sales representative code from Sales & Store master (e.g. 507)",
+          "minLength": 0,
+          "maxLength": 24
+        },
+        "position": {
+          "type": "string",
+          "description": "Official job title / position (e.g. PSSR, BRANCH MANAGER)",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "costCenter": {
+          "type": "string",
+          "description": "Assigned branch cost center code (e.g. 50QC, 20QC)",
+          "minLength": 0,
+          "maxLength": 24
+        },
+        "region": {
+          "type": "string",
+          "description": "Assigned sales region (e.g. Central, East, North)",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "avatarDataUrl": {
+          "type": "string",
+          "description": "Optional compressed square profile avatar JPEG/PNG/WebP base64 data URI",
+          "minLength": 0,
+          "maxLength": 120000
+        },
+        "signatureDataUrl": {
+          "type": "string",
+          "description": "Optional compressed PNG/WebP base64 electronic signature image data URI",
+          "minLength": 0,
+          "maxLength": 80000
+        },
+        "notificationsReadAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the user last marked all in-app notifications as read"
+        },
+        "lastLoginAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the user's most recent Google login"
+        },
+        "loginCount": {
+          "type": "number",
+          "description": "Total number of recorded login sessions for this user"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update"
+        }
+      },
+      "required": ["uid", "displayName", "email", "role", "branchId", "createdAt", "updatedAt"]
+    },
+    "Branch": {
+      "title": "Branch",
+      "description": "METRO | CAT branch office with monthly expense budget and alert threshold.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Short branch code (e.g. BKK-01)",
+          "minLength": 2,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Branch display name",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "region": {
+          "type": "string",
+          "description": "Region name (e.g. Central, East, North, South, Upper NE, Lower NE, West, HQ)",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "storeNo": {
+          "type": "string",
+          "description": "Store number code (e.g. 50, 20)",
+          "minLength": 0,
+          "maxLength": 16
+        },
+        "cc": {
+          "type": "string",
+          "description": "Cost center suffix (e.g. QC, FI, PA)",
+          "minLength": 0,
+          "maxLength": 16
+        },
+        "storeCode": {
+          "type": "string",
+          "description": "2-letter store code (e.g. AT, KM, RY)",
+          "minLength": 0,
+          "maxLength": 16
+        },
+        "costCenter": {
+          "type": "string",
+          "description": "Full cost center code (e.g. 50QC, 20QC)",
+          "minLength": 0,
+          "maxLength": 24
+        },
+        "monthlyBudget": {
+          "type": "number",
+          "description": "Monthly budget ceiling in THB"
+        },
+        "alertThresholdPercent": {
+          "type": "number",
+          "description": "Warning threshold percentage (1 to 100)"
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether the branch accepts new expense claims"
+        },
+        "createdByUid": {
+          "type": "string",
+          "description": "Admin UID who created the branch",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": ["code", "name", "monthlyBudget", "alertThresholdPercent", "isActive", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "ExpenseClaim": {
+      "title": "ExpenseClaim",
+      "description": "Branch or field operations expense claim submitted for multi-step approval and reimbursement.",
+      "type": "object",
+      "properties": {
+        "expenseNo": {
+          "type": "string",
+          "description": "Human-readable sequential expense reference number (e.g. MC-PSE-011126-001)",
+          "minLength": 4,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "expenseDate": {
+          "type": "string",
+          "description": "ISO date of expense occurrence (YYYY-MM-DD)",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "branchId": {
+          "type": "string",
+          "description": "Reference ID of the branch",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "branchName": {
+          "type": "string",
+          "description": "Denormalized branch name for table display",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "costCenter": {
+          "type": "string",
+          "description": "Branch cost center code at time of claim (e.g. 50QC)",
+          "minLength": 0,
+          "maxLength": 24
+        },
+        "region": {
+          "type": "string",
+          "description": "Assigned branch sales region at time of claim (e.g. Central, East, North, HQ)",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "mainCategory": {
+          "type": "string",
+          "description": "Top-level expense category (field_ops or branch_internal)",
+          "enum": ["field_ops", "branch_internal"]
+        },
+        "subCategory": {
+          "type": "string",
+          "description": "Specific sub-category in Thai",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "fieldActivityType": {
+          "type": "string",
+          "description": "Field operations activity type (customer_visit, internal_meeting, or empty)",
+          "enum": ["", "customer_visit", "internal_meeting"]
+        },
+        "customerCode": {
+          "type": "string",
+          "description": "Customer code when fieldActivityType is customer_visit (e.g. C12345)",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Mapped customer name resolved from customer directory",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "amount": {
+          "type": "number",
+          "description": "Claim amount in Thai Baht"
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed expense justification and notes",
+          "minLength": 2,
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "description": "Current approval workflow state",
+          "enum": ["pending_supervisor", "pending_hq", "disbursed", "rejected", "final_rejected"]
+        },
+        "approvalTierLabel": {
+          "type": "string",
+          "description": "Required value-based approval authority tier label",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "attachmentCount": {
+          "type": "number",
+          "description": "Number of supporting documents attached"
+        },
+        "submittedByUid": {
+          "type": "string",
+          "description": "UID of the salesperson/staff submitting the claim",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "submittedByName": {
+          "type": "string",
+          "description": "Display name of authenticated user who submitted the record",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "requesterName": {
+          "type": "string",
+          "description": "Actual claimant / requester name (may differ if submitted on behalf of someone else)",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "requesterEmployeeCode": {
+          "type": "string",
+          "description": "Optional employee code of the claimant from Staff Directory",
+          "minLength": 0,
+          "maxLength": 24
+        },
+        "requesterSalesCode": {
+          "type": "string",
+          "description": "Optional sales code of the claimant from Staff Directory",
+          "minLength": 0,
+          "maxLength": 24
+        },
+        "requesterPosition": {
+          "type": "string",
+          "description": "Optional job position/title of the claimant",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "vehicleType": {
+          "type": "string",
+          "description": "Vehicle ownership type for fuel expenses (company, personal, or empty)",
+          "enum": ["", "company", "personal"]
+        },
+        "licensePlate": {
+          "type": "string",
+          "description": "Vehicle license plate number for fuel expenses",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "roundTripKm": {
+          "type": "number",
+          "description": "Round-trip distance in kilometers for fuel expenses"
+        },
+        "supervisorActionByName": {
+          "type": "string",
+          "description": "Name of supervisor who reviewed the claim",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "supervisorNote": {
+          "type": "string",
+          "description": "Supervisor review suggestions or approval remarks",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "supervisorSignatureDataUrl": {
+          "type": "string",
+          "description": "Stamped electronic signature data URI from supervisor",
+          "minLength": 0,
+          "maxLength": 80000
+        },
+        "rejectionReason": {
+          "type": "string",
+          "description": "Reason provided when claim is rejected",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "hqActionByName": {
+          "type": "string",
+          "description": "Name of HQ finance officer who processed reimbursement",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "hqNote": {
+          "type": "string",
+          "description": "HQ finance suggestions or disbursement remarks",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "hqSignatureDataUrl": {
+          "type": "string",
+          "description": "Stamped electronic signature data URI from HQ finance",
+          "minLength": 0,
+          "maxLength": 80000
+        },
+        "paymentRef": {
+          "type": "string",
+          "description": "Bank transfer or voucher reference number from HQ",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when claim was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last workflow update"
+        }
+      },
+      "required": [
+        "expenseNo",
+        "expenseDate",
+        "branchId",
+        "branchName",
+        "mainCategory",
+        "subCategory",
+        "fieldActivityType",
+        "customerCode",
+        "customerName",
+        "amount",
+        "description",
+        "status",
+        "attachmentCount",
+        "submittedByUid",
+        "submittedByName",
+        "requesterName",
+        "vehicleType",
+        "licensePlate",
+        "roundTripKm",
+        "supervisorActionByName",
+        "rejectionReason",
+        "hqActionByName",
+        "paymentRef",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExpenseAttachment": {
+      "title": "ExpenseAttachment",
+      "description": "Compressed receipt, bill, photo, or transfer slip attached to an expense claim.",
+      "type": "object",
+      "properties": {
+        "expenseId": {
+          "type": "string",
+          "description": "Parent expense claim ID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Original filename",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "MIME type (image/jpeg, image/png, image/webp, application/pdf)",
+          "enum": ["image/jpeg", "image/png", "image/webp", "application/pdf"]
+        },
+        "dataUrl": {
+          "type": "string",
+          "description": "Compressed base64 data URI within Firestore document limits",
+          "minLength": 10,
+          "maxLength": 450000
+        },
+        "fileSizeBytes": {
+          "type": "number",
+          "description": "Byte size of compressed attachment"
+        },
+        "uploadedByUid": {
+          "type": "string",
+          "description": "UID of uploader",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of upload"
+        }
+      },
+      "required": ["expenseId", "fileName", "mimeType", "dataUrl", "fileSizeBytes", "uploadedByUid", "createdAt"]
+    },
+    "ExpenseAuditLog": {
+      "title": "ExpenseAuditLog",
+      "description": "Immutable chronological audit trail entry for each expense workflow action.",
+      "type": "object",
+      "properties": {
+        "expenseId": {
+          "type": "string",
+          "description": "Parent expense claim ID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "action": {
+          "type": "string",
+          "description": "Workflow transition action performed",
+          "enum": ["submitted", "resubmitted", "admin_updated", "supervisor_approved", "supervisor_rejected", "supervisor_final_rejected", "hq_disbursed", "hq_rejected", "hq_final_rejected"]
+        },
+        "actorUid": {
+          "type": "string",
+          "description": "UID of user performing the action",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorName": {
+          "type": "string",
+          "description": "Display name of actor",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "actorRole": {
+          "type": "string",
+          "description": "Role of actor at time of action",
+          "enum": ["salesperson", "supervisor", "hq_finance", "admin"]
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional approval note, transfer ref, or mandatory rejection reason",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of action"
+        }
+      },
+      "required": ["expenseId", "action", "actorUid", "actorName", "actorRole", "note", "createdAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "METRO | CAT customer master record mapping customer code to customer name.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Customer code (e.g. C12345)",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Customer company or person name",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether the customer code is active"
+        },
+        "createdByUid": {
+          "type": "string",
+          "description": "Admin UID who created the record",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": ["code", "name", "isActive", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "LoginLog": {
+      "title": "LoginLog",
+      "description": "Immutable login audit log capturing authenticated user sessions.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the logged-in user",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name at login time",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Company email address (@metrocat.com) or admin email at login time (PII)",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "description": "User role at login time",
+          "enum": ["hr", "parts_sa", "viewer", "admin", "salesperson", "supervisor", "hq_finance"]
+        },
+        "branchId": {
+          "type": "string",
+          "description": "Assigned branch ID at login time",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "loginAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of login event"
+        }
+      },
+      "required": ["uid", "displayName", "email", "role", "branchId", "loginAt"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "METRO | CAT sales and branch staff master directory imported from Sales & Store data.",
+      "type": "object",
+      "properties": {
+        "employeeCode": {
+          "type": "string",
+          "description": "HR Employee Code",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "salesCode": {
+          "type": "string",
+          "description": "Sales Code (optional)",
+          "minLength": 0,
+          "maxLength": 24
+        },
+        "nameTh": {
+          "type": "string",
+          "description": "Thai full name",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "nameEn": {
+          "type": "string",
+          "description": "English full name",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "position": {
+          "type": "string",
+          "description": "Official job position",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "suggestedRole": {
+          "type": "string",
+          "description": "Recommended app role derived from position",
+          "enum": ["hr", "parts_sa", "viewer", "admin", "salesperson", "supervisor", "hq_finance"]
+        },
+        "region": {
+          "type": "string",
+          "description": "Sales region",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "branchId": {
+          "type": "string",
+          "description": "Linked Branch document ID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "branchName": {
+          "type": "string",
+          "description": "Branch display name",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "storeCode": {
+          "type": "string",
+          "description": "2-letter Store Code",
+          "minLength": 0,
+          "maxLength": 16
+        },
+        "costCenter": {
+          "type": "string",
+          "description": "Cost Center code",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "email": {
+          "type": "string",
+          "description": "Corporate email (PII, normalized lowercase, may be empty if unassigned)",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "status": {
+          "type": "string",
+          "description": "HR status label",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "listCheckResult": {
+          "type": "string",
+          "description": "Roster audit result (e.g. อยู่ในรายชื่อทีมขาย, ลาออกแล้ว)",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether staff member is active and not resigned"
+        },
+        "lastUpdate": {
+          "type": "string",
+          "description": "Last roster update date label",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "createdByUid": {
+          "type": "string",
+          "description": "Admin UID who imported or created record",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": [
+        "employeeCode",
+        "nameTh",
+        "position",
+        "suggestedRole",
+        "region",
+        "branchId",
+        "branchName",
+        "costCenter",
+        "status",
+        "isActive",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Immutable system-wide data & audit log for HQ reporting and Excel export.",
+      "type": "object",
+      "properties": {
+        "actionType": {
+          "type": "string",
+          "description": "Type of system or workflow activity recorded",
+          "enum": [
+            "user_registered",
+            "user_login",
+            "expense_submitted",
+            "expense_resubmitted",
+            "expense_edited",
+            "expense_deleted",
+            "expense_supervisor_approved",
+            "expense_supervisor_rejected",
+            "expense_supervisor_final_rejected",
+            "expense_hq_disbursed",
+            "expense_hq_rejected",
+            "expense_hq_final_rejected",
+            "branch_created",
+            "branch_updated",
+            "branch_deleted",
+            "staff_created",
+            "staff_updated",
+            "staff_deleted",
+            "customer_created",
+            "customer_updated",
+            "customer_deleted",
+            "user_role_updated",
+            "master_synced",
+            "staff_request_submitted",
+            "staff_request_accepted",
+            "staff_request_progress",
+            "staff_request_rework",
+            "staff_request_resubmitted",
+            "staff_request_completed",
+            "staff_request_cancelled",
+            "staff_request_edited",
+            "staff_request_deleted"
+          ]
+        },
+        "targetCollection": {
+          "type": "string",
+          "description": "Target Firestore collection affected",
+          "enum": ["users", "expenses", "branches", "staffDirectory", "customers", "staffRequests"]
+        },
+        "targetId": {
+          "type": "string",
+          "description": "Target document ID",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "targetRef": {
+          "type": "string",
+          "description": "Human-readable reference code or label (e.g. MC-SR-..., Cost Center, email)",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "actorUid": {
+          "type": "string",
+          "description": "UID of authenticated user performing the action",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorName": {
+          "type": "string",
+          "description": "Display name of actor",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "actorEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Company/admin email of actor (PII)",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "actorRole": {
+          "type": "string",
+          "description": "Role of actor at time of action",
+          "enum": ["hr", "parts_sa", "viewer", "admin", "salesperson", "supervisor", "hq_finance"]
+        },
+        "branchId": {
+          "type": "string",
+          "description": "Related branch ID or ALL",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "branchName": {
+          "type": "string",
+          "description": "Related branch name",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "region": {
+          "type": "string",
+          "description": "Related sales region",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "amount": {
+          "type": "number",
+          "description": "Optional monetary amount in THB (0 when not applicable)"
+        },
+        "status": {
+          "type": "string",
+          "description": "Resulting workflow or record status",
+          "minLength": 0,
+          "maxLength": 60
+        },
+        "details": {
+          "type": "string",
+          "description": "Thai summary details of the logged action",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of event"
+        }
+      },
+      "required": [
+        "actionType",
+        "targetCollection",
+        "targetId",
+        "targetRef",
+        "actorUid",
+        "actorName",
+        "actorEmail",
+        "actorRole",
+        "branchId",
+        "branchName",
+        "region",
+        "amount",
+        "status",
+        "details",
+        "createdAt"
+      ]
+    },
+    "DocumentCounter": {
+      "title": "DocumentCounter",
+      "description": "Atomic daily running sequence counter for document numbers (MC-PSE-DDMMYY-001, MC-SR-DDMMYY-001).",
+      "type": "object",
+      "properties": {
+        "dateKey": {
+          "type": "string",
+          "description": "DDMMYY date key",
+          "minLength": 6,
+          "maxLength": 6,
+          "pattern": "^[0-9]{6}$"
+        },
+        "seq": {
+          "type": "number",
+          "description": "Current running sequence integer starting at 1"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last increment"
+        }
+      },
+      "required": ["dateKey", "seq", "updatedAt"]
+    },
+    "StaffRequest": {
+      "title": "StaffRequest",
+      "description": "Central HR to Parts MKT SA request for salesperson onboarding, branch transfer, resignation, or profile/account updates.",
+      "type": "object",
+      "properties": {
+        "requestNo": {
+          "type": "string",
+          "description": "Sequential request reference number (e.g. MC-SR-071226-001)",
+          "minLength": 4,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "requestType": {
+          "type": "string",
+          "description": "Lifecycle request type",
+          "enum": ["new_hire", "transfer", "resign", "info_update"]
+        },
+        "priority": {
+          "type": "string",
+          "description": "Request urgency level",
+          "enum": ["normal", "urgent"]
+        },
+        "effectiveDate": {
+          "type": "string",
+          "description": "Effective start, transfer, or last working date (YYYY-MM-DD)",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "slaDueDate": {
+          "type": "string",
+          "description": "SLA target completion date (YYYY-MM-DD)",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "staffId": {
+          "type": "string",
+          "description": "Optional linked StaffDirectory document ID",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "employeeCode": {
+          "type": "string",
+          "description": "HR Employee Code",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "salesCode": {
+          "type": "string",
+          "description": "Sales Code (created or updated by Parts MKT SA)",
+          "minLength": 0,
+          "maxLength": 24
+        },
+        "staffNameTh": {
+          "type": "string",
+          "description": "Salesperson Thai full name",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "staffNameEn": {
+          "type": "string",
+          "description": "Salesperson English full name",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact phone number",
+          "minLength": 0,
+          "maxLength": 32
+        },
+        "position": {
+          "type": "string",
+          "description": "Target or current job position (e.g. PSSR, PSS, BM)",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "previousPosition": {
+          "type": "string",
+          "description": "Previous position before transfer/update",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "corporateEmail": {
+          "type": "string",
+          "description": "Company email (@metrocat.com) created or associated",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "fromBranchId": {
+          "type": "string",
+          "description": "Origin branch ID (empty for new hire)",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "fromBranchName": {
+          "type": "string",
+          "description": "Origin branch name",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "fromCostCenter": {
+          "type": "string",
+          "description": "Origin cost center",
+          "minLength": 0,
+          "maxLength": 24
+        },
+        "fromRegion": {
+          "type": "string",
+          "description": "Origin sales region",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "targetBranchId": {
+          "type": "string",
+          "description": "Target or current branch ID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetBranchName": {
+          "type": "string",
+          "description": "Target or current branch name",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "targetCostCenter": {
+          "type": "string",
+          "description": "Target cost center",
+          "minLength": 0,
+          "maxLength": 24
+        },
+        "targetRegion": {
+          "type": "string",
+          "description": "Target sales region",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "requestedAccounts": {
+          "type": "array",
+          "description": "Bounded list of account/system actions requested by HR (max 12)",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "completedAccounts": {
+          "type": "array",
+          "description": "Bounded list of account/system actions completed by Parts MKT SA (max 12)",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "accountRefNote": {
+          "type": "string",
+          "description": "IT ticket or account reference IDs recorded by Parts MKT SA",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "description": "Current HR <-> Parts MKT SA workflow status",
+          "enum": ["pending_sa", "in_progress", "rework_hr", "completed", "cancelled"]
+        },
+        "hrNote": {
+          "type": "string",
+          "description": "Details and instructions submitted by HR",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "saNote": {
+          "type": "string",
+          "description": "Action summary and notes recorded by Parts MKT SA",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "reworkReason": {
+          "type": "string",
+          "description": "Reason when returned to HR for rework or cancelled",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "attachmentCount": {
+          "type": "number",
+          "description": "Number of supporting attachments (0 to 10)"
+        },
+        "submittedByUid": {
+          "type": "string",
+          "description": "UID of HR/Admin user who submitted the request",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "submittedByName": {
+          "type": "string",
+          "description": "Display name of submitter",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "submittedByEmail": {
+          "type": "string",
+          "description": "Email of submitter",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "hrSignatureDataUrl": {
+          "type": "string",
+          "description": "Optional electronic signature data URI from HR",
+          "minLength": 0,
+          "maxLength": 80000
+        },
+        "saAssignedUid": {
+          "type": "string",
+          "description": "UID of Parts MKT SA officer handling the request",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "saAssignedName": {
+          "type": "string",
+          "description": "Display name of assigned Parts MKT SA officer",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "saActionByName": {
+          "type": "string",
+          "description": "Display name of Parts MKT SA officer who completed/reworked",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "saSignatureDataUrl": {
+          "type": "string",
+          "description": "Optional electronic signature data URI from Parts MKT SA",
+          "minLength": 0,
+          "maxLength": 80000
+        },
+        "acceptedAtMs": {
+          "type": "number",
+          "description": "Epoch milliseconds when Parts MKT SA accepted the request (0 if pending)"
+        },
+        "completedAtMs": {
+          "type": "number",
+          "description": "Epoch milliseconds when Parts MKT SA completed the request (0 if incomplete)"
+        },
+        "staffSynced": {
+          "type": "boolean",
+          "description": "Whether staffDirectory was automatically synchronized on completion"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": [
+        "requestNo",
+        "requestType",
+        "priority",
+        "effectiveDate",
+        "slaDueDate",
+        "staffId",
+        "employeeCode",
+        "salesCode",
+        "staffNameTh",
+        "staffNameEn",
+        "position",
+        "corporateEmail",
+        "fromBranchId",
+        "fromBranchName",
+        "targetBranchId",
+        "targetBranchName",
+        "requestedAccounts",
+        "completedAccounts",
+        "accountRefNote",
+        "status",
+        "hrNote",
+        "saNote",
+        "reworkReason",
+        "attachmentCount",
+        "submittedByUid",
+        "submittedByName",
+        "saAssignedUid",
+        "saAssignedName",
+        "saActionByName",
+        "acceptedAtMs",
+        "completedAtMs",
+        "staffSynced",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StaffRequestAttachment": {
+      "title": "StaffRequestAttachment",
+      "description": "Supporting document or approval memo attached to a StaffRequest.",
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "description": "Parent StaffRequest ID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Original filename",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "MIME type",
+          "enum": ["image/jpeg", "image/png", "image/webp", "application/pdf"]
+        },
+        "dataUrl": {
+          "type": "string",
+          "description": "Compressed base64 data URI",
+          "minLength": 10,
+          "maxLength": 450000
+        },
+        "fileSizeBytes": {
+          "type": "number",
+          "description": "Byte size of attachment"
+        },
+        "uploadedByUid": {
+          "type": "string",
+          "description": "UID of uploader",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of upload"
+        }
+      },
+      "required": ["requestId", "fileName", "mimeType", "dataUrl", "fileSizeBytes", "uploadedByUid", "createdAt"]
+    },
+    "StaffRequestAuditLog": {
+      "title": "StaffRequestAuditLog",
+      "description": "Immutable chronological audit trail entry for HR <-> Parts MKT SA tracking.",
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "description": "Parent StaffRequest ID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "action": {
+          "type": "string",
+          "description": "Workflow transition action performed",
+          "enum": [
+            "submitted",
+            "resubmitted",
+            "sa_accepted",
+            "sa_progress_saved",
+            "sa_rework",
+            "sa_completed",
+            "cancelled",
+            "admin_updated"
+          ]
+        },
+        "actorUid": {
+          "type": "string",
+          "description": "UID of user performing the action",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorName": {
+          "type": "string",
+          "description": "Display name of actor",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "actorRole": {
+          "type": "string",
+          "description": "Role of actor at time of action",
+          "enum": ["hr", "parts_sa", "viewer", "admin", "salesperson", "supervisor", "hq_finance"]
+        },
+        "note": {
+          "type": "string",
+          "description": "Action details, created sales code, or rework reason",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of action"
+        }
+      },
+      "required": ["requestId", "action", "actorUid", "actorName", "actorRole", "note", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profiles with role and branch assignment."
+    },
+    "/loginLogs/{logId}": {
+      "schema": { "$ref": "#/entities/LoginLog" },
+      "description": "Immutable login audit logs for authenticated users."
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Immutable system-wide data & audit logs exportable by HR, Parts MKT SA, HQ Finance, and Admin."
+    },
+    "/branches/{branchId}": {
+      "schema": { "$ref": "#/entities/Branch" },
+      "description": "Company branches / Cost Centers."
+    },
+    "/staffDirectory/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "METRO | CAT Sales & Branch Staff Master Directory aligned with Cost Centers."
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Customer master mapping customer codes to names."
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/ExpenseClaim" },
+      "description": "Expense claims (retained for existing database compatibility)."
+    },
+    "/expenses/{expenseId}/attachments/{attachmentId}": {
+      "schema": { "$ref": "#/entities/ExpenseAttachment" },
+      "description": "Attachments for expense claims."
+    },
+    "/expenses/{expenseId}/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ExpenseAuditLog" },
+      "description": "Audit logs for expense claims."
+    },
+    "/staffRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/StaffRequest" },
+      "description": "Central salesperson lifecycle requests submitted by HR and processed by Parts MKT SA."
+    },
+    "/staffRequests/{requestId}/attachments/{attachmentId}": {
+      "schema": { "$ref": "#/entities/StaffRequestAttachment" },
+      "description": "Supporting documents attached to a StaffRequest."
+    },
+    "/staffRequests/{requestId}/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/StaffRequestAuditLog" },
+      "description": "Immutable chronological audit trail for HR <-> Parts MKT SA handoff."
+    },
+    "/counters/{counterId}": {
+      "schema": { "$ref": "#/entities/DocumentCounter" },
+      "description": "Atomic sequential number counters for document numbering."
+    }
+  }
+}
