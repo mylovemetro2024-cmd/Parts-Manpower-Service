@@ -26,7 +26,10 @@ function formatToastMessage(raw: string): string {
           parsed.path ? `เส้นทาง: ${parsed.path}` : '',
           parsed.authInfo?.email ? `บัญชี: ${parsed.authInfo.email}` : '',
         ].filter(Boolean);
-        return metaParts.length > 0 ? `${headline} (${metaParts.join(' · ')})` : headline;
+        const baseMsg = metaParts.length > 0 ? `${headline} (${metaParts.join(' · ')})` : headline;
+        return isPerm
+          ? `${baseMsg} — กรุณาอัปเดตและกด Publish Firestore Rules ล่าสุดใน Firebase Console`
+          : baseMsg;
       }
     } catch {
       // fall through to raw message

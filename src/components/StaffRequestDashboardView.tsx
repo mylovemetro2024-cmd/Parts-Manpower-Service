@@ -63,7 +63,9 @@ export function StaffRequestDashboardView({
     dataLoading,
     effectiveActor,
     previewMode,
+    syncingMasterData,
     importingSheetData,
+    autoSheetImportError,
     importGoogleSheetSeedData,
   } = useFirebase();
 
@@ -309,38 +311,76 @@ export function StaffRequestDashboardView({
         )}
       </div>
 
-      {/* One-click Google Sheet import banner when Firestore has no imported Sheet rows */}
-      {canImportSheet && !hasImportedSheet && (
-        <div className="p-4 rounded-xl border border-amber-300 dark:border-amber-800/70 bg-amber-50/80 dark:bg-amber-950/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <Database className="w-5 h-5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
-            <div>
-              <p className="text-sm font-semibold text-black dark:text-white">
-                ยังไม่มีข้อมูลคำขอจาก Google Sheet ในฐานข้อมูลจริง
-              </p>
-              <p className="text-xs text-[#696969] dark:text-neutral-400 mt-0.5">
-                นำเข้าข้อมูลจาก Sheets: Parts Salesman Update-HR (265 รายการ), Parts Salesman Database และ For Checking SLMN เข้าสู่ระบบได้ทันที
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            disabled={importingSheetData}
-            onClick={() => void handleImportSheetFromBanner()}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-[#FFCC00] hover:bg-[#F0C000] text-black text-xs font-semibold rounded-lg cursor-pointer disabled:opacity-60 whitespace-nowrap shrink-0 self-start sm:self-auto"
+      {/* One-click / Auto Google Sheet import banner when Firestore has no imported Sheet rows */}
+      {!previewMode && !hasImportedSheet && (
+        canImportSheet ? (
+          <div
+            className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+              autoSheetImportError
+                ? 'border-red-300 dark:border-red-800/80 bg-red-50/80 dark:bg-red-950/30'
+                : 'border-amber-300 dark:border-amber-800/70 bg-amber-50/80 dark:bg-amber-950/25'
+            }`}
           >
-            {importingSheetData ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Database className="w-4 h-4" />
-            )}
-            <span>
-              {importingSheetData
-                ? 'กำลังนำเข้า Google Sheet...'
-                : 'นำเข้าข้อมูล Google Sheet (265 รายการ + Checking SLMN)'}
-            </span>
-          </button>
-        </div>
+            <div className="flex items-start gap-3">
+              {importingSheetData || syncingMasterData ? (
+                <Loader2 className="w-5 h-5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5 animate-spin" />
+              ) : autoSheetImportError ? (
+                <AlertTriangle className="w-5 h-5 text-red-700 dark:text-red-400 shrink-0 mt-0.5" />
+              ) : (
+                <Database className="w-5 h-5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
+              )}
+              <div>
+                <p className="text-sm font-semibold text-black dark:text-white">
+                  {importingSheetData || syncingMasterData
+                    ? 'กำลังนำเข้าข้อมูลจากชีท Parts Salesman Update-HR (265 รายการ)...'
+                    : autoSheetImportError
+                    ? 'นำเข้าข้อมูลจากชีท Parts Salesman Update-HR ไม่สำเร็จ'
+                    : 'ยังไม่มีข้อมูลจากชีท Parts Salesman Update-HR ในฐานข้อมูล'}
+                </p>
+                <p className="text-xs text-[#696969] dark:text-neutral-300 mt-0.5">
+                  {autoSheetImportError
+                    ? autoSheetImportError.toLowerCase().includes('permission')
+                      ? `สาเหตุ: ${autoSheetImportError} — กรุณาอัปเดตและกด Publish Firestore Rules ล่าสุดลงในฐานข้อมูลของโปรเจกต์ แล้วกดปุ่มลองนำเข้าใหม่อีกครั้ง`
+                      : `สาเหตุ: ${autoSheetImportError}`
+                    : 'นำเข้าข้อมูลจาก Sheets: Parts Salesman Update-HR (265 รายการ), Parts Salesman Database และ For Checking SLMN เข้าสู่ระบบได้ทันที'}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={importingSheetData || syncingMasterData}
+              onClick={() => void handleImportSheetFromBanner()}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-[#FFCC00] hover:bg-[#F0C000] text-black text-xs font-semibold rounded-lg cursor-pointer disabled:opacity-60 whitespace-nowrap shrink-0 self-start sm:self-auto"
+            >
+              {importingSheetData || syncingMasterData ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Database className="w-4 h-4" />
+              )}
+              <span>
+                {importingSheetData || syncingMasterData
+                  ? 'กำลังนำเข้า Google Sheet...'
+                  : autoSheetImportError
+                  ? 'ลองนำเข้าข้อมูล Google Sheet ใหม่อีกครั้ง'
+                  : 'นำเข้าข้อมูล Google Sheet (265 รายการ + Checking SLMN)'}
+              </span>
+            </button>
+          </div>
+        ) : (
+          staffRequests.length === 0 && (
+            <div className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 flex items-start gap-3">
+              <Database className="w-5 h-5 text-amber-600 dark:text-[#FFCC00] shrink-0 mt-0.5" />
+              <div>
+                <p className="text-sm font-semibold text-black dark:text-white">
+                  ยังไม่มีข้อมูลคำขอจากชีท Parts Salesman Update-HR ในฐานข้อมูล
+                </p>
+                <p className="text-xs text-[#696969] dark:text-neutral-400 mt-0.5">
+                  กรุณาให้ผู้ดูแลระบบ (Admin) หรือทีม HR / Parts MKT SA เข้าสู่ระบบและกดนำเข้าข้อมูล Google Sheet บนแดชบอร์ดนี้
+                </p>
+              </div>
+            </div>
+          )
+        )
       )}
 
       {/* Filter Bar */}

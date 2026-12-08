@@ -1,26 +1,21 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ArrowLeftRight,
   ArrowRight,
   BadgeCheck,
-  Bell,
   Building2,
   Check,
   Copy,
   ExternalLink,
   Eye,
   EyeOff,
-  Hash,
   KeyRound,
   LayoutDashboard,
   Lock,
   Mail,
   Moon,
   PenTool,
-  ShieldCheck,
   Sun,
   UserCheck,
-  UserMinus,
   UserPlus,
 } from 'lucide-react';
 import { useFirebase } from '../context/FirebaseContext';
@@ -279,99 +274,12 @@ export function LoginScreen() {
       <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12">
         <div className="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           <div className="lg:col-span-5 flex items-center justify-center">
-            <div className="w-full max-w-sm lg:max-w-full rounded-2xl overflow-hidden border border-neutral-800 shadow-xl bg-neutral-950 text-white">
-              <div className="h-1.5 bg-[#FFCC00]" />
-              <div className="p-6 sm:p-7 space-y-6">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="inline-flex items-center bg-[#FFCC00] text-black font-extrabold px-2.5 py-1 text-xs tracking-tight rounded">
-                    METRO | CAT
-                  </div>
-                  <span className="text-[11px] font-mono font-semibold tracking-wider text-[#FFCC00] uppercase">
-                    HR ↔ Parts MKT SA
-                  </span>
-                </div>
-
-                <div>
-                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-white">
-                    Parts Salesman
-                    <span className="block text-[#FFCC00]">Lifecycle Hub</span>
-                  </h1>
-                  <p className="text-xs sm:text-sm text-neutral-300 mt-2 leading-relaxed">
-                    แพลตฟอร์มกลางประสานงาน HR และ Parts MKT SA สำหรับจัดการพนักงานขายอะไหล่ รหัสขาย 3 หลัก และสิทธิ์ระบบงานทั้งหมด
-                  </p>
-                </div>
-
-                <div className="space-y-2.5">
-                  <div className="flex items-start gap-3 p-3 rounded-xl bg-neutral-900/90 border border-neutral-800">
-                    <div className="w-8 h-8 rounded-lg bg-[#FFCC00]/15 text-[#FFCC00] flex items-center justify-center shrink-0 mt-0.5">
-                      <UserPlus className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-white">พนักงานใหม่ &amp; รันรหัสขาย 3 หลัก</p>
-                      <p className="text-[11px] text-neutral-400 mt-0.5">
-                        รันรหัสขาย 3 หลักอัตโนมัติพร้อมเช็กซ้ำจากฐาน SLMN
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3 p-3 rounded-xl bg-neutral-900/90 border border-neutral-800">
-                    <div className="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0 mt-0.5">
-                      <ArrowLeftRight className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-white">โอนย้ายสาขา &amp; ปรับตำแหน่ง</p>
-                      <p className="text-[11px] text-neutral-400 mt-0.5">
-                        อัปเดต Cost Center, Email, ERP/DMS และ CRM เป็นระบบเดียว
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3 p-3 rounded-xl bg-neutral-900/90 border border-neutral-800">
-                    <div className="w-8 h-8 rounded-lg bg-red-500/15 text-red-400 flex items-center justify-center shrink-0 mt-0.5">
-                      <UserMinus className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-white">แจ้งลาออก &amp; ปิดสิทธิ์อัตโนมัติ</p>
-                      <p className="text-[11px] text-neutral-400 mt-0.5">
-                        ปิดรหัสขายและอัปเดตทำเนียบพนักงานกลางทันทีเมื่อ SA ปิดงาน
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3 p-3 rounded-xl bg-neutral-900/90 border border-neutral-800">
-                    <div className="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
-                      <Bell className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-white">Dashboard &amp; SLA Alert Real-Time</p>
-                      <p className="text-[11px] text-neutral-400 mt-0.5">
-                        แจ้งเตือนงานด่วน เกินกำหนด SLA และประวัติตรวจสอบย้อนหลัง
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-3 border-t border-neutral-800 grid grid-cols-3 gap-2 text-center">
-                  <div className="p-2 rounded-lg bg-neutral-900/60">
-                    <div className="text-sm font-bold text-[#FFCC00] font-mono tabular-nums">35</div>
-                    <div className="text-[10px] text-neutral-400">สาขา / CC</div>
-                  </div>
-                  <div className="p-2 rounded-lg bg-neutral-900/60">
-                    <div className="text-sm font-bold text-white font-mono tabular-nums flex items-center justify-center gap-1">
-                      <Hash className="w-3 h-3 text-[#FFCC00]" />
-                      <span>3-Digit</span>
-                    </div>
-                    <div className="text-[10px] text-neutral-400">Auto SLMN</div>
-                  </div>
-                  <div className="p-2 rounded-lg bg-neutral-900/60">
-                    <div className="text-sm font-bold text-emerald-400 font-mono tabular-nums flex items-center justify-center gap-1">
-                      <ShieldCheck className="w-3.5 h-3.5" />
-                      <span>Sync</span>
-                    </div>
-                    <div className="text-[10px] text-neutral-400">HR ↔ SA</div>
-                  </div>
-                </div>
-              </div>
+            <div className="w-full max-w-sm lg:max-w-full rounded-2xl overflow-hidden border border-neutral-200 dark:border-neutral-800 shadow-lg bg-white">
+              <img
+                src="/assets/aistudio/Designer__25__7482721c.png"
+                alt="METRO | CAT Parts Manpower Service — One Platform for People Operations (HR · Parts MKT · SA)"
+                className="w-full h-auto block object-contain"
+              />
             </div>
           </div>
 

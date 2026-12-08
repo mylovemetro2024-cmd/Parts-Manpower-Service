@@ -171,7 +171,9 @@ export function StaffRequestFormModal({
       );
       setHrNote(editingRequest.hrNote || '');
       setHrSignatureDataUrl(editingRequest.hrSignatureDataUrl || actor?.signatureDataUrl || '');
-      setAdminOverrideStatus(editingRequest.status);
+      setAdminOverrideStatus(
+        editingRequest.status === 'rework_hr' ? 'pending_sa' : editingRequest.status
+      );
       setKeptAttachments(existingAttachments);
       setRemovedAttachmentIds([]);
       setNewAttachments([]);
@@ -377,12 +379,13 @@ export function StaffRequestFormModal({
           throw new Error('กรุณาระบุวันที่มีผล');
         }
         if (editingRequest) {
-          const nextStatus: StaffRequestStatus =
-            actor.role === 'admin'
-              ? adminOverrideStatus
-              : editingRequest.status === 'rework_hr'
-              ? 'pending_sa'
-              : editingRequest.status;
+          const canPickStatus =
+            actor.role === 'admin' || actor.role === 'hr' || actor.role === 'parts_sa';
+          const nextStatus: StaffRequestStatus = canPickStatus
+            ? adminOverrideStatus
+            : editingRequest.status === 'rework_hr'
+            ? 'pending_sa'
+            : editingRequest.status;
           previewMutateData({
             requestsUpdater: (prev) =>
               prev.map((r) =>
@@ -475,7 +478,10 @@ export function StaffRequestFormModal({
           updates: payload,
           newAttachments,
           removedAttachmentIds,
-          adminOverrideStatus: actor.role === 'admin' ? adminOverrideStatus : undefined,
+          adminOverrideStatus:
+            actor.role === 'admin' || actor.role === 'hr' || actor.role === 'parts_sa'
+              ? adminOverrideStatus
+              : undefined,
           staffDirectory,
           existingRequests: staffRequests,
         });
@@ -1025,10 +1031,10 @@ export function StaffRequestFormModal({
             )}
           </div>
 
-          {actor?.role === 'admin' && editingRequest && (
+          {(actor?.role === 'admin' || actor?.role === 'hr' || actor?.role === 'parts_sa') && editingRequest && (
             <div className="p-3 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800/50">
               <label className="block text-xs font-semibold text-black dark:text-white mb-1">
-                ปรับสถานะคำขอโดย Admin
+                ปรับสถานะคำขอ
               </label>
               <select
                 value={adminOverrideStatus}

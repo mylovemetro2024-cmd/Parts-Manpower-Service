@@ -707,20 +707,17 @@ service cloud.firestore {
             incoming().submittedByUid == existing().submittedByUid &&
             incoming().createdAt == existing().createdAt
           ) || (
-            !(existing().status in ['completed', 'cancelled']) &&
             incoming().requestNo == existing().requestNo &&
             incoming().requestType == existing().requestType &&
             incoming().submittedByUid == existing().submittedByUid &&
             incoming().submittedByName == existing().submittedByName &&
             incoming().createdAt == existing().createdAt && (
-              // HR / Submitter edits while pending_sa or resubmits after rework_hr
+              // HR / Submitter / Parts SA edits or resubmits from any state
               (
-                (isHr() || existing().submittedByUid == request.auth.uid) &&
-                existing().status in ['pending_sa', 'rework_hr'] &&
+                (isHr() || isPartsSa() || existing().submittedByUid == request.auth.uid) &&
                 (
                   (
-                    incoming().status == 'pending_sa' &&
-                    incoming().reworkReason == '' &&
+                    incoming().status in ['pending_sa', 'in_progress', 'rework_hr', 'completed', 'cancelled'] &&
                     incoming().diff(existing()).affectedKeys().hasOnly([
                       'priority', 'effectiveDate', 'slaDueDate',
                       'staffId', 'employeeCode', 'salesCode', 'staffNameTh', 'staffNameEn', 'phone',
@@ -741,28 +738,28 @@ service cloud.firestore {
                   )
                 )
               ) ||
-              // Parts MKT SA workflow actions
+              // Parts MKT SA workflow actions allowed across every state
               (
                 isPartsSa() &&
-                existing().status in ['pending_sa', 'in_progress'] &&
                 (
                   (
-                    existing().status == 'pending_sa' &&
                     incoming().status == 'in_progress' &&
                     incoming().saAssignedUid == request.auth.uid &&
                     incoming().saAssignedName.size() >= 1 &&
                     incoming().acceptedAtMs > 0 &&
+                    incoming().reworkReason == '' &&
                     incoming().diff(existing()).affectedKeys().hasOnly([
-                      'status', 'saAssignedUid', 'saAssignedName', 'acceptedAtMs', 'saNote', 'updatedAt'
+                      'status', 'saAssignedUid', 'saAssignedName', 'acceptedAtMs', 'saNote', 'reworkReason', 'updatedAt'
                     ])
                   ) || (
                     incoming().status == 'in_progress' &&
                     incoming().saAssignedUid == request.auth.uid &&
                     incoming().saAssignedName.size() >= 1 &&
                     incoming().acceptedAtMs > 0 &&
+                    incoming().reworkReason == '' &&
                     incoming().diff(existing()).affectedKeys().hasOnly([
                       'status', 'saAssignedUid', 'saAssignedName', 'acceptedAtMs',
-                      'salesCode', 'corporateEmail', 'completedAccounts', 'accountRefNote', 'saNote', 'updatedAt'
+                      'salesCode', 'corporateEmail', 'completedAccounts', 'accountRefNote', 'saNote', 'reworkReason', 'updatedAt'
                     ])
                   ) || (
                     incoming().status == 'rework_hr' &&
@@ -820,10 +817,9 @@ service cloud.firestore {
           exists(/databases/$(database)/documents/staffRequests/$(requestId)) &&
           (
             isAdmin() ||
-            (
-              (isHr() || existing().uploadedByUid == request.auth.uid) &&
-              get(/databases/$(database)/documents/staffRequests/$(requestId)).data.status in ['pending_sa', 'rework_hr']
-            )
+            isHr() ||
+            isPartsSa() ||
+            existing().uploadedByUid == request.auth.uid
           );
       }
 
@@ -848,7 +844,7 @@ service cloud.firestore {
           (
             isAdmin() ||
             ((isHr() || isPartsSa()) && requestId.matches('^sheet-hr-[0-9]{3,}$') && incoming().action in ['submitted', 'sa_completed']) ||
-            (incoming().action in ['submitted', 'resubmitted', 'cancelled'] && (isHr() || getAfter(/databases/$(database)/documents/staffRequests/$(requestId)).data.submittedByUid == request.auth.uid)) ||
+            (incoming().action in ['submitted', 'resubmitted', 'cancelled', 'admin_updated'] && (isHr() || isPartsSa() || getAfter(/databases/$(database)/documents/staffRequests/$(requestId)).data.submittedByUid == request.auth.uid)) ||
             (incoming().action in ['sa_accepted', 'sa_progress_saved', 'sa_rework', 'sa_completed'] && isPartsSa())
           );
 

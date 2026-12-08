@@ -331,8 +331,13 @@ export async function resubmitOrEditStaffRequest(params: {
     Math.min(10, request.attachmentCount - removedIds.length + newAtts.length)
   );
 
+  const canOverrideStatus = isAdmin || actor.role === 'hr' || actor.role === 'parts_sa';
   const nextStatus: StaffRequestStatus =
-    isAdmin && params.adminOverrideStatus ? params.adminOverrideStatus : 'pending_sa';
+    canOverrideStatus && params.adminOverrideStatus
+      ? params.adminOverrideStatus
+      : request.status === 'rework_hr'
+      ? 'pending_sa'
+      : request.status;
 
   const batch = writeBatch(db);
   const reqRef = doc(db, 'staffRequests', request.id);
@@ -385,7 +390,8 @@ export async function resubmitOrEditStaffRequest(params: {
     });
   });
 
-  const auditAction: StaffRequestAuditAction = isAdmin && request.status !== 'rework_hr' ? 'admin_updated' : 'resubmitted';
+  const auditAction: StaffRequestAuditAction =
+    request.status === 'rework_hr' && nextStatus === 'pending_sa' ? 'resubmitted' : 'admin_updated';
   batch.set(doc(collection(db, 'staffRequests', request.id, 'auditLogs')), {
     requestId: request.id,
     action: auditAction,
@@ -439,6 +445,7 @@ export async function saAcceptRequest(params: {
     saAssignedName: actorName,
     acceptedAtMs: nowMs,
     saNote: noteClean,
+    reworkReason: '',
     updatedAt: serverTimestamp(),
   });
 
@@ -516,6 +523,7 @@ export async function saUpdateProgress(params: {
     completedAccounts: cleanCompleted,
     accountRefNote: cleanRefNote,
     saNote: cleanSaNote,
+    reworkReason: '',
     updatedAt: serverTimestamp(),
   });
 
@@ -977,28 +985,37 @@ export async function importPartsSalesmanSheetToFirestore(params: {
       (b) => !existingBranchIds.has(b.id) && !branchIdByCostCenter.has(b.costCenter.toUpperCase())
     );
     if (missingBranches.length > 0 && realUserRole === 'admin') {
-      const branchBatch = writeBatch(db);
-      missingBranches.forEach((seed) => {
-        branchBatch.set(doc(db, 'branches', seed.id), {
-          code: seed.code,
-          name: seed.name,
-          region: seed.region,
-          storeNo: seed.storeNo,
-          cc: seed.cc,
-          storeCode: seed.storeCode,
-          costCenter: seed.costCenter,
-          monthlyBudget: seed.monthlyBudget,
-          alertThresholdPercent: seed.alertThresholdPercent,
-          isActive: true,
-          createdByUid: actor.uid,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
+      for (let i = 0; i < missingBranches.length; i += 380) {
+        const chunk = missingBranches.slice(i, i + 380);
+        const branchBatch = writeBatch(db);
+        chunk.forEach((seed) => {
+          branchBatch.set(doc(db, 'branches', seed.id), {
+            code: seed.code,
+            name: seed.name,
+            region: seed.region,
+            storeNo: seed.storeNo,
+            cc: seed.cc,
+            storeCode: seed.storeCode,
+            costCenter: seed.costCenter,
+            monthlyBudget: seed.monthlyBudget,
+            alertThresholdPercent: seed.alertThresholdPercent,
+            isActive: true,
+            createdByUid: actor.uid,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+          existingBranchIds.add(seed.id);
+          branchIdByCostCenter.set(seed.costCenter.toUpperCase(), seed.id);
+          branchesCreated += 1;
         });
-        existingBranchIds.add(seed.id);
-        branchIdByCostCenter.set(seed.costCenter.toUpperCase(), seed.id);
-        branchesCreated += 1;
-      });
-      await branchBatch.commit();
+        await branchBatch.commit();
+      }
+    }
+
+    if (existingBranchIds.size === 0) {
+      throw new Error(
+        'ยังไม่มีข้อมูลสาขาในฐานข้อมูล กรุณาเข้าสู่ระบบด้วยบัญชีผู้ดูแลระบบ (Admin) อย่างน้อย 1 ครั้งเพื่อสร้างฐานข้อมูลสาขา 35 สาขาก่อนนำเข้าข้อมูล'
+      );
     }
 
     const resolveTargetBranchId = (preferredId: string, costCenter?: string): string | null => {
@@ -1008,7 +1025,7 @@ export async function importPartsSalesmanSheetToFirestore(params: {
       return null;
     };
 
-    // Helper for chunked batch writes (max 380 operations per batch)
+    // Helper for chunked batch writes (max 380 operations per batch — even number keeps request + auditLog paired)
     const runChunkedOps = async (builders: Array<(b: ReturnType<typeof writeBatch>) => void>) => {
       for (let i = 0; i < builders.length; i += 380) {
         const chunk = builders.slice(i, i + 380);
@@ -1018,66 +1035,70 @@ export async function importPartsSalesmanSheetToFirestore(params: {
       }
     };
 
-    // 2. Sync merged staffDirectory (Parts Salesman Database + Post-Sep-2026 Sheet Updates)
+    // 2. Sync merged staffDirectory (isolated so a directory edge case never blocks importing Parts Salesman Update-HR)
     const canWriteDirectory = realUserRole === 'admin' || realUserRole === 'parts_sa';
     if (params.syncDirectory !== false && canWriteDirectory) {
-      const existingStaffSnap = await getDocs(collection(db, 'staffDirectory'));
-      const existingStaffMap = new Map<string, Record<string, unknown>>();
-      existingStaffSnap.docs.forEach((d) => {
-        existingStaffMap.set(d.id, d.data() as Record<string, unknown>);
-      });
+      try {
+        const existingStaffSnap = await getDocs(collection(db, 'staffDirectory'));
+        const existingStaffMap = new Map<string, Record<string, unknown>>();
+        existingStaffSnap.docs.forEach((d) => {
+          existingStaffMap.set(d.id, d.data() as Record<string, unknown>);
+        });
 
-      const mergedStaffMap = new Map<string, CsvStaffSeed>();
-      CSV_STAFF_SEEDS.forEach((s) => mergedStaffMap.set(s.employeeCode, s));
-      SHEET_STAFF_UPDATES.forEach((s) => mergedStaffMap.set(s.employeeCode, s));
+        const mergedStaffMap = new Map<string, CsvStaffSeed>();
+        CSV_STAFF_SEEDS.forEach((s) => mergedStaffMap.set(s.employeeCode, s));
+        SHEET_STAFF_UPDATES.forEach((s) => mergedStaffMap.set(s.employeeCode, s));
 
-      const staffOps: Array<(b: ReturnType<typeof writeBatch>) => void> = [];
-      mergedStaffMap.forEach((staff) => {
-        const resolvedBranchId = resolveTargetBranchId(staff.branchId, staff.costCenter);
-        if (!resolvedBranchId) return;
-        const ref = doc(db, 'staffDirectory', staff.id);
-        const payload = {
-          employeeCode: staff.employeeCode,
-          salesCode: staff.salesCode,
-          nameTh: staff.nameTh,
-          nameEn: staff.nameEn,
-          position: staff.position,
-          suggestedRole: staff.suggestedRole || mapPositionToSuggestedRole(staff.position),
-          region: staff.region,
-          branchId: resolvedBranchId,
-          branchName: staff.branchName,
-          storeCode: staff.storeCode,
-          costCenter: staff.costCenter,
-          email: staff.email,
-          status: staff.status,
-          listCheckResult: staff.listCheckResult,
-          isActive: staff.isActive,
-          lastUpdate: staff.lastUpdate,
-          updatedAt: serverTimestamp(),
-        };
-        const existingData = existingStaffMap.get(staff.id);
-        if (existingData) {
-          // Only update existing staff doc if it already contains immutable fields required by rules
-          if (
-            typeof existingData.createdByUid === 'string' &&
-            existingData.createdByUid.length > 0 &&
-            existingData.createdAt != null
-          ) {
-            staffOps.push((b) => b.update(ref, payload));
+        const staffOps: Array<(b: ReturnType<typeof writeBatch>) => void> = [];
+        mergedStaffMap.forEach((staff) => {
+          const resolvedBranchId = resolveTargetBranchId(staff.branchId, staff.costCenter);
+          if (!resolvedBranchId) return;
+          const ref = doc(db, 'staffDirectory', staff.id);
+          const payload = {
+            employeeCode: staff.employeeCode,
+            salesCode: staff.salesCode,
+            nameTh: staff.nameTh,
+            nameEn: staff.nameEn,
+            position: staff.position,
+            suggestedRole: staff.suggestedRole || mapPositionToSuggestedRole(staff.position),
+            region: staff.region,
+            branchId: resolvedBranchId,
+            branchName: staff.branchName,
+            storeCode: staff.storeCode,
+            costCenter: staff.costCenter,
+            email: staff.email,
+            status: staff.status,
+            listCheckResult: staff.listCheckResult,
+            isActive: staff.isActive,
+            lastUpdate: staff.lastUpdate,
+            updatedAt: serverTimestamp(),
+          };
+          const existingData = existingStaffMap.get(staff.id);
+          if (existingData) {
+            if (
+              typeof existingData.createdByUid === 'string' &&
+              /^[a-zA-Z0-9_-]{1,128}$/.test(existingData.createdByUid) &&
+              existingData.createdAt != null
+            ) {
+              staffOps.push((b) => b.update(ref, payload));
+              staffSynced += 1;
+            }
+          } else {
+            staffOps.push((b) =>
+              b.set(ref, {
+                ...payload,
+                createdByUid: actor.uid,
+                createdAt: serverTimestamp(),
+              })
+            );
             staffSynced += 1;
           }
-        } else {
-          staffOps.push((b) =>
-            b.set(ref, {
-              ...payload,
-              createdByUid: actor.uid,
-              createdAt: serverTimestamp(),
-            })
-          );
-          staffSynced += 1;
-        }
-      });
-      await runChunkedOps(staffOps);
+        });
+        await runChunkedOps(staffOps);
+      } catch (staffErr) {
+        console.warn('Staff directory sync warning during Google Sheet import:', staffErr);
+        staffSynced = 0;
+      }
     }
 
     // 3. Import Parts Salesman Update-HR rows idempotently into staffRequests
@@ -1096,6 +1117,7 @@ export async function importPartsSalesmanSheetToFirestore(params: {
       }
       const reqRef = doc(db, 'staffRequests', seed.docId);
       const isCompleted = seed.status === 'completed';
+      const safeSaName = (seed.saActionByName || 'Parts MKT SA (Google Sheet)').slice(0, 120);
 
       reqOps.push((b) =>
         b.set(reqRef, {
@@ -1134,8 +1156,8 @@ export async function importPartsSalesmanSheetToFirestore(params: {
           submittedByEmail: actorEmail,
           hrSignatureDataUrl: '',
           saAssignedUid: isCompleted ? actor.uid : '',
-          saAssignedName: isCompleted ? seed.saActionByName || 'Parts MKT SA (Google Sheet)' : '',
-          saActionByName: isCompleted ? seed.saActionByName || 'Parts MKT SA (Google Sheet)' : '',
+          saAssignedName: isCompleted ? safeSaName : '',
+          saActionByName: isCompleted ? safeSaName : '',
           saSignatureDataUrl: '',
           acceptedAtMs: seed.acceptedAtMs,
           completedAtMs: seed.completedAtMs,
@@ -1153,9 +1175,10 @@ export async function importPartsSalesmanSheetToFirestore(params: {
           actorUid: actor.uid,
           actorName,
           actorRole: realUserRole,
-          note: isCompleted
+          note: (isCompleted
             ? `นำเข้าประวัติจาก Google Sheet (${seed.rawSheetStatus} · No.${seed.sheetRowNo})${seed.salesCode ? ` · รหัสขาย ${seed.salesCode}` : ''}`
-            : `นำเข้าคำขอใหม่จาก Google Sheet (New Request · No.${seed.sheetRowNo}) รอ Parts MKT SA สร้างรหัสขาย 3 หลัก`,
+            : `นำเข้าคำขอใหม่จาก Google Sheet (New Request · No.${seed.sheetRowNo}) รอ Parts MKT SA สร้างรหัสขาย 3 หลัก`
+          ).slice(0, 500),
           createdAt: serverTimestamp(),
         })
       );

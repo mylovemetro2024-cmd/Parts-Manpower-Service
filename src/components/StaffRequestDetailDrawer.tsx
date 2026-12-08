@@ -34,7 +34,6 @@ import {
   AccountChecklistKey,
   getChecklistProgress,
   getRequestSlaInfo,
-  isTerminalStaffRequestStatus,
   REQUEST_AUDIT_LABELS,
   REQUEST_STATUS_META,
   REQUEST_TYPE_META,
@@ -127,7 +126,11 @@ export function StaffRequestDetailDrawer({
     }
     setSaSalesCode(request.salesCode || '');
     setSaEmail(request.corporateEmail || '');
-    setSaCompletedAccounts(request.completedAccounts || []);
+    setSaCompletedAccounts(
+      request.status === 'completed' && (!request.completedAccounts || request.completedAccounts.length === 0)
+        ? request.requestedAccounts
+        : request.completedAccounts || []
+    );
     setSaAccountRefNote(request.accountRefNote || '');
     setSaNote(request.saNote || '');
     setSaSignatureDataUrl(request.saSignatureDataUrl || actor?.signatureDataUrl || '');
@@ -163,19 +166,20 @@ export function StaffRequestDetailDrawer({
   const isAdmin = role === 'admin';
   const isPartsSa = role === 'parts_sa' || isAdmin;
   const isHrOrOwner = role === 'hr' || isAdmin || request.submittedByUid === actor.uid;
-  const isTerminal = isTerminalStaffRequestStatus(request.status);
 
   const statusMeta = REQUEST_STATUS_META[request.status];
   const typeMeta = REQUEST_TYPE_META[request.requestType];
   const sla = getRequestSlaInfo(request);
+
+  // Enable workflow Actions across every state initially
+  const canSaAct = isPartsSa;
+  const canHrEdit = isHrOrOwner || isPartsSa;
+  const canCancel = isHrOrOwner || isPartsSa;
+
   const progress = getChecklistProgress({
     requestedAccounts: request.requestedAccounts,
-    completedAccounts: isPartsSa && !isTerminal ? saCompletedAccounts : request.completedAccounts,
+    completedAccounts: canSaAct ? saCompletedAccounts : request.completedAccounts,
   });
-
-  const canSaAct = isPartsSa && (request.status === 'pending_sa' || request.status === 'in_progress');
-  const canHrEdit = isHrOrOwner && (request.status === 'pending_sa' || request.status === 'rework_hr' || isAdmin);
-  const canCancel = isHrOrOwner && (request.status === 'pending_sa' || request.status === 'rework_hr');
 
   const toggleSaChecklist = (key: AccountChecklistKey) => {
     if (!canSaAct) return;
@@ -201,6 +205,7 @@ export function StaffRequestDetailDrawer({
                     saAssignedName: actor.displayName,
                     saActionByName: actor.displayName,
                     saNote: saNote.trim() || r.saNote,
+                    reworkReason: '',
                     acceptedAtMs: r.acceptedAtMs || nowMs,
                     updatedAt: now,
                   }
@@ -252,12 +257,13 @@ export function StaffRequestDetailDrawer({
               r.id === request.id
                 ? {
                     ...r,
-                    status: r.status === 'pending_sa' ? 'in_progress' : r.status,
+                    status: 'in_progress',
                     salesCode: normalizedCode,
                     corporateEmail: saEmail.trim(),
                     completedAccounts: saCompletedAccounts,
                     accountRefNote: saAccountRefNote.trim(),
                     saNote: saNote.trim(),
+                    reworkReason: '',
                     saAssignedUid: r.saAssignedUid || actor.uid,
                     saAssignedName: r.saAssignedName || actor.displayName,
                     saActionByName: actor.displayName,
@@ -340,6 +346,7 @@ export function StaffRequestDetailDrawer({
                     completedAccounts: finalAccounts,
                     accountRefNote: saAccountRefNote.trim(),
                     saNote: saNote.trim(),
+                    reworkReason: '',
                     saSignatureDataUrl: saSignatureDataUrl || r.saSignatureDataUrl,
                     saAssignedUid: r.saAssignedUid || actor.uid,
                     saAssignedName: r.saAssignedName || actor.displayName,
@@ -805,7 +812,9 @@ export function StaffRequestDetailDrawer({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {request.requestedAccounts.map((key) => {
                   const meta = ACCOUNT_CHECKLIST_META[key];
-                  const isChecked = (isPartsSa && !isTerminal ? saCompletedAccounts : request.completedAccounts).includes(key) || request.status === 'completed';
+                  const isChecked = canSaAct
+                    ? saCompletedAccounts.includes(key)
+                    : request.completedAccounts.includes(key) || request.status === 'completed';
                   return (
                     <button
                       key={key}
@@ -951,7 +960,7 @@ export function StaffRequestDetailDrawer({
                   />
 
                   <div className="flex flex-wrap items-center gap-2 pt-1">
-                    {request.status === 'pending_sa' && (
+                    {request.status !== 'in_progress' && (
                       <button
                         type="button"
                         disabled={processing}
@@ -959,7 +968,9 @@ export function StaffRequestDetailDrawer({
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-black dark:bg-white text-white dark:text-black text-xs font-semibold rounded-lg hover:opacity-90 cursor-pointer disabled:opacity-60"
                       >
                         {processing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <UserCheck className="w-3.5 h-3.5" />}
-                        <span>รับเรื่องเข้าคิวงาน</span>
+                        <span>
+                          {request.status === 'pending_sa' ? 'รับเรื่องเข้าคิวงาน' : 'เปลี่ยนเป็นกำลังดำเนินการ'}
+                        </span>
                       </button>
                     )}
 

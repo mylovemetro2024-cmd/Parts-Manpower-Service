@@ -60,11 +60,14 @@ import {
   UserRole,
   VALIDATION_LIMITS,
 } from '../types/expense';
+import firebaseConfig from '../../firebase-applet-config.json';
 import { StaffRequest, StaffRequestAuditLog } from '../types/staffRequest';
 
 const SIGNIN_SESSION_PREFIX = 'metro_cat_signin_';
 const VIEW_ROLE_STORAGE_PREFIX = 'metro_cat_view_role_';
-const AUTO_SHEET_IMPORT_FLAG_KEY = 'metro_cat_auto_sheet_imported_v1';
+const AUTO_SHEET_IMPORT_FLAG_KEY = `metro_cat_auto_sheet_imported_${firebaseConfig.projectId}_${
+  firebaseConfig.firestoreDatabaseId || 'default'
+}_v2`;
 const VALID_ROLES: UserRole[] = [
   'hr',
   'parts_sa',
@@ -187,6 +190,19 @@ function mapFirebaseAuthError(err: unknown): string {
     default:
       return err instanceof Error ? err.message : 'เกิดข้อผิดพลาดในการยืนยันตัวตน กรุณาลองใหม่อีกครั้ง';
   }
+}
+
+function extractReadableFirestoreError(err: unknown): string {
+  const raw = err instanceof Error ? err.message : String(err);
+  if (raw.startsWith('{') && raw.endsWith('}')) {
+    try {
+      const parsed = JSON.parse(raw) as { error?: string };
+      if (parsed.error) return parsed.error;
+    } catch {
+      // ignore JSON parse failure
+    }
+  }
+  return raw;
 }
 
 function getRequestSortMillis(item: StaffRequest): number {
@@ -370,6 +386,8 @@ interface FirebaseContextValue {
   activityLogs: ActivityLog[];
   syncingMasterData: boolean;
   importingSheetData: boolean;
+  autoSheetImportError: string | null;
+  clearAutoSheetImportError: () => void;
   previewMode: boolean;
   enterPreviewMode: () => void;
   exitPreviewMode: () => void;
@@ -427,6 +445,7 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
   const [activityLogs, setActivityLogs] = useState<ActivityLog[]>([]);
   const [syncingMasterData, setSyncingMasterData] = useState(false);
   const [importingSheetData, setImportingSheetData] = useState(false);
+  const [autoSheetImportError, setAutoSheetImportError] = useState<string | null>(null);
   const [previewMode, setPreviewMode] = useState(false);
   const [previewUserProfile, setPreviewUserProfile] = useState<UserProfile | null>(null);
   const [previewBranches, setPreviewBranches] = useState<Branch[]>([]);
@@ -439,13 +458,26 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
   const autoSyncedOnceRef = useRef(false);
   const autoDeduplicatedOnceRef = useRef(false);
   const autoSheetImportedOnceRef = useRef(false);
+  const masterWriteLockRef = useRef<Promise<void>>(Promise.resolve());
   const pendingRegMetaRef = useRef<
     Record<string, { employeeCode: string; displayName: string; signatureDataUrl?: string }>
   >({});
 
+  const enqueueMasterWrite = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
+    const run = masterWriteLockRef.current.then(task, task);
+    masterWriteLockRef.current = run.then(
+      () => undefined,
+      () => undefined
+    );
+    return run;
+  }, []);
+
+  const clearAutoSheetImportError = useCallback(() => setAutoSheetImportError(null), []);
+
   const clearWorkspaceState = useCallback(() => {
     setUserProfile(null);
     setProfileError(null);
+    setAutoSheetImportError(null);
     setBranches([]);
     setStaffDirectory([]);
     setCustomers([]);
@@ -780,67 +812,73 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
     return () => unsub();
   }, [authReady, firebaseUser]);
 
-  // 3. Sync CSV Branches & Staff Master Data to Firestore (Admin Only)
+  // 3. Sync CSV Branches & Staff Master Data to Firestore (Admin Only, serialized)
   const syncCsvMasterData = useCallback(
-    async (deactivateLegacySamples = false) => {
+    (deactivateLegacySamples = false) => {
       if (!firebaseUser || userProfile?.role !== 'admin') {
-        return { branchesCount: 0, staffCount: 0 };
+        return Promise.resolve({ branchesCount: 0, staffCount: 0 });
       }
-      setSyncingMasterData(true);
-      try {
-        return await syncMasterSeedsToFirestore({
-          actorUid: firebaseUser.uid,
-          actor: userProfile,
-          branchSeeds: CSV_BRANCH_SEEDS,
-          staffSeeds: CSV_STAFF_SEEDS,
-          deactivateLegacySamples,
-        });
-      } finally {
-        setSyncingMasterData(false);
-      }
+      return enqueueMasterWrite(async () => {
+        setSyncingMasterData(true);
+        try {
+          return await syncMasterSeedsToFirestore({
+            actorUid: firebaseUser.uid,
+            actor: userProfile,
+            branchSeeds: CSV_BRANCH_SEEDS,
+            staffSeeds: CSV_STAFF_SEEDS,
+            deactivateLegacySamples,
+          });
+        } finally {
+          setSyncingMasterData(false);
+        }
+      });
     },
-    [firebaseUser, userProfile]
+    [firebaseUser, userProfile, enqueueMasterWrite]
   );
 
   const importCustomCsvMasterData = useCallback(
-    async (csvText: string) => {
+    (csvText: string) => {
       if (!firebaseUser || userProfile?.role !== 'admin') {
-        return { branchesCount: 0, staffCount: 0 };
+        return Promise.resolve({ branchesCount: 0, staffCount: 0 });
       }
-      setSyncingMasterData(true);
-      try {
-        const parsed = parseMetroCatCsvText(csvText);
-        return await syncMasterSeedsToFirestore({
-          actorUid: firebaseUser.uid,
-          actor: userProfile,
-          branchSeeds: parsed.branchSeeds,
-          staffSeeds: parsed.staffSeeds,
-          deactivateLegacySamples: false,
-        });
-      } finally {
-        setSyncingMasterData(false);
-      }
+      return enqueueMasterWrite(async () => {
+        setSyncingMasterData(true);
+        try {
+          const parsed = parseMetroCatCsvText(csvText);
+          return await syncMasterSeedsToFirestore({
+            actorUid: firebaseUser.uid,
+            actor: userProfile,
+            branchSeeds: parsed.branchSeeds,
+            staffSeeds: parsed.staffSeeds,
+            deactivateLegacySamples: false,
+          });
+        } finally {
+          setSyncingMasterData(false);
+        }
+      });
     },
-    [firebaseUser, userProfile]
+    [firebaseUser, userProfile, enqueueMasterWrite]
   );
 
-  const deduplicateBranches = useCallback(async () => {
+  const deduplicateBranches = useCallback(() => {
     if (!firebaseUser || userProfile?.role !== 'admin') {
-      return {
+      return Promise.resolve({
         removedCount: 0,
         removedBranches: [],
         migratedExpenses: 0,
         migratedUsers: 0,
         migratedStaff: 0,
-      };
+      });
     }
-    setSyncingMasterData(true);
-    try {
-      return await cleanupDuplicateBranches({ actorUid: firebaseUser.uid });
-    } finally {
-      setSyncingMasterData(false);
-    }
-  }, [firebaseUser, userProfile?.role]);
+    return enqueueMasterWrite(async () => {
+      setSyncingMasterData(true);
+      try {
+        return await cleanupDuplicateBranches({ actorUid: firebaseUser.uid });
+      } finally {
+        setSyncingMasterData(false);
+      }
+    });
+  }, [firebaseUser, userProfile?.role, enqueueMasterWrite]);
 
   const seedDefaultBranches = useCallback(async () => {
     await syncCsvMasterData(true);
@@ -1143,8 +1181,10 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
             snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ExpenseClaim, 'id'>) }))
           )
         );
+        setDataLoading(false);
       },
       (error) => {
+        setDataLoading(false);
         handleFirestoreError(error, OperationType.LIST, 'expenses');
       }
     );
@@ -1177,7 +1217,10 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
         (error) => {
           setStaffRequestsReady(true);
           setDataLoading(false);
-          handleFirestoreError(error, OperationType.LIST, 'staffRequests');
+          setAutoSheetImportError(
+            `ไม่สามารถโหลดข้อมูลคำขอพนักงานขายจากฐานข้อมูลได้ (${extractReadableFirestoreError(error)})`
+          );
+          console.error('staffRequests snapshot error:', error);
         }
       );
       return () => unsub();
@@ -1201,7 +1244,10 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
       (error) => {
         setStaffRequestsReady(true);
         setDataLoading(false);
-        handleFirestoreError(error, OperationType.LIST, 'staffRequests');
+        setAutoSheetImportError(
+          `ไม่สามารถโหลดข้อมูลคำขอพนักงานขายได้ (${extractReadableFirestoreError(error)})`
+        );
+        console.error('staffRequests snapshot error:', error);
       }
     );
     return () => unsub();
@@ -1576,24 +1622,33 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
       ) {
         throw new Error('สิทธิ์ของคุณไม่สามารถนำเข้าข้อมูล Google Sheet ได้');
       }
-      setImportingSheetData(true);
-      try {
-        const res = await importPartsSalesmanSheetToFirestore({
-          actor: effectiveActor || userProfile,
-          realUserRole: userProfile.role,
-          existingBranches: branches,
-          customSeeds,
-          syncDirectory: true,
-        });
+      return enqueueMasterWrite(async () => {
+        setImportingSheetData(true);
+        setAutoSheetImportError(null);
         try {
-          localStorage.setItem(AUTO_SHEET_IMPORT_FLAG_KEY, '1');
-        } catch {
-          // ignore
+          const res = await importPartsSalesmanSheetToFirestore({
+            actor: effectiveActor || userProfile,
+            realUserRole: userProfile.role,
+            existingBranches: branches,
+            customSeeds,
+            syncDirectory: true,
+          });
+          if (res.requestsImported > 0 || res.skippedExisting > 0) {
+            try {
+              localStorage.setItem(AUTO_SHEET_IMPORT_FLAG_KEY, '1');
+            } catch {
+              // ignore
+            }
+          }
+          return res;
+        } catch (err) {
+          const readable = extractReadableFirestoreError(err);
+          setAutoSheetImportError(readable);
+          throw new Error(readable);
+        } finally {
+          setImportingSheetData(false);
         }
-        return res;
-      } finally {
-        setImportingSheetData(false);
-      }
+      });
     },
     [
       previewMode,
@@ -1603,15 +1658,22 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
       userProfile,
       effectiveActor,
       branches,
+      enqueueMasterWrite,
     ]
   );
 
-  // Guarded one-time automatic Google Sheet import when logged-in staffRequests collection is empty
+  // Guarded one-time automatic Google Sheet import when logged-in staffRequests lacks Parts Salesman Update-HR rows
   useEffect(() => {
     if (previewMode) return;
     if (!authReady || !firebaseUser || !userProfile) return;
     if (!branchesLoaded || !staffRequestsReady) return;
-    if (staffRequests.length > 0) {
+    if (syncingMasterData || importingSheetData) return;
+
+    const hasSheetData = staffRequests.some(
+      (r) => r.id.startsWith('sheet-hr-') || r.requestNo.startsWith('MC-SHEET-')
+    );
+    if (hasSheetData) {
+      setAutoSheetImportError(null);
       try {
         localStorage.setItem(AUTO_SHEET_IMPORT_FLAG_KEY, '1');
       } catch {
@@ -1619,6 +1681,7 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
       }
       return;
     }
+
     if (autoSheetImportedOnceRef.current) return;
     const isAuthorized =
       userProfile.role === 'admin' ||
@@ -1633,11 +1696,11 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
     } catch {
       alreadyFlagged = false;
     }
-    if (alreadyFlagged) return;
+    if (alreadyFlagged && staffRequests.length > 0) return;
 
     autoSheetImportedOnceRef.current = true;
     void importGoogleSheetSeedData().catch((err) => {
-      console.warn('Auto Google Sheet import skipped:', err);
+      console.warn('Auto Google Sheet import failed:', err);
     });
   }, [
     previewMode,
@@ -1647,7 +1710,9 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
     branchesLoaded,
     branches.length,
     staffRequestsReady,
-    staffRequests.length,
+    staffRequests,
+    syncingMasterData,
+    importingSheetData,
     importGoogleSheetSeedData,
   ]);
 
@@ -1677,6 +1742,8 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
       activityLogs,
       syncingMasterData,
       importingSheetData,
+      autoSheetImportError,
+      clearAutoSheetImportError,
       previewMode,
       enterPreviewMode,
       exitPreviewMode,
@@ -1721,6 +1788,8 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
       activityLogs,
       syncingMasterData,
       importingSheetData,
+      autoSheetImportError,
+      clearAutoSheetImportError,
       enterPreviewMode,
       exitPreviewMode,
       getPreviewAuditLogs,
